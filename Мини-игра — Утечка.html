@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мини-игра — Утечка</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#7fd4ff;--faint:#2f5f7a;--brass:#c9a464;--ok:#8ef0a8;--bad:#ff8080;--half:#ffd27a}
+*{box-sizing:border-box}
+body{margin:0;background:#070a14;color:#a9bfe0;font-family:"Alegreya Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:10px}
+nav{display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+nav a{color:#8aa3c9;text-decoration:none;padding:3px 8px;border:1px solid #1d3a66;border-radius:999px}
+nav a.on{color:#ffe2a0;border-color:var(--brass)}
+h1{font:400 26px Forum,Georgia,serif;color:#e8f1ff;margin:0}
+.where{font-size:12.5px;color:#8aa3c9;margin-top:-6px}
+p.lead{margin:0;font-size:14px;line-height:1.35}
+.lv{display:flex;gap:6px}
+.lv button{flex:1;padding:8px 0;font:600 13px "JetBrains Mono",monospace;color:#cfe3ff;background:#0e1c3a;border:1px solid #2c4f86;border-radius:10px;cursor:pointer}
+.lv button.on{border-color:var(--brass);color:#ffe2a0;background:#1c3463}
+.lv button small{display:block;font:400 10px "Alegreya Sans",sans-serif;color:#8aa3c9}
+label.hint{display:flex;gap:8px;align-items:center;font-size:13.5px}
+select{background:#0e1c3a;color:#cfe3ff;border:1px solid #2c4f86;border-radius:8px;padding:3px 6px;font:inherit}
+
+.board{position:relative;border:1px solid #23457e;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#13285a,#070d1e 75%);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
+.cap{font:500 12.5px "JetBrains Mono",monospace;color:#8fb0dd;min-height:17px;text-align:center}
+svg.ring{width:100%;max-width:400px;height:auto;touch-action:manipulation;overflow:visible}
+.mg-node{cursor:pointer}
+.mg-node circle.n{fill:#070c18;stroke:var(--faint);stroke-width:2.4;transition:stroke .15s,fill .15s}
+.mg-node.empty circle.n{stroke-dasharray:4 4}
+.mg-node.lit circle.n{stroke:var(--c,var(--blue));fill:#10264a}
+.mg-node.mark circle.n{stroke:var(--half);fill:#2a2108}
+.mg-node.ok circle.n{stroke:var(--ok);fill:#0f2a1c}.mg-node.bad circle.n{stroke:var(--bad);fill:#2a1012}
+.mg-node.dim{opacity:.35}
+.mg-node text,.lbl{font:500 9px "JetBrains Mono",monospace;fill:#9fb9de;pointer-events:none}
+.plain .gl g[stroke]{stroke:var(--blue)}
+.plain .gl [fill]:not([fill="none"]){fill:var(--blue)}
+.row{display:flex;gap:8px;width:100%}
+.btn{flex:1;padding:11px;font:600 15px "Alegreya Sans",sans-serif;color:#ffe2a0;background:linear-gradient(180deg,#1c3463,#0d1c3d);border:1.5px solid var(--brass);border-radius:12px;cursor:pointer;letter-spacing:.04em}
+.btn:hover:not(:disabled),.btn:hover:not([disabled]){background:linear-gradient(180deg,#2b4c8a,#142954);border-color:#ffd27a;color:#fff4d4;box-shadow:0 0 12px rgba(255,210,122,.25)}
+.btn:active:not(:disabled),.btn:active:not([disabled]){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:#cfe3ff;border-color:#2c4f86}
+.btn.ghost:hover:not(:disabled),.btn.ghost:hover:not([disabled]){background:#1c346344;border-color:#4a77bf;color:#e8f1ff}
+.res{font-size:15px;text-align:center;color:#e8f1ff;line-height:1.4}
+.res b{color:var(--half)}
+.res small{display:block;color:#8aa3c9;font-size:12.5px}
+.progress{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.progress i{width:10px;height:10px;border-radius:50%;background:#1a2a4a;border:1px solid #2c4f86}
+.progress i.ok{background:var(--ok)}.progress i.half{background:var(--half)}.progress i.bad{background:var(--bad)}.progress i.now{border-color:var(--brass);box-shadow:0 0 6px var(--brass)}
+.streak{display:flex;justify-content:center;align-items:baseline;gap:10px;font:500 12px "JetBrains Mono",monospace;color:#8aa3c9}
+.streak:empty{display:none}
+.streak b{color:#e8f1ff;font-weight:600}.streak .m{color:var(--brass)}.streak .m.hot{color:var(--half);text-shadow:0 0 8px #ffd27a88}
+.streak .xp{color:var(--ok)}
+.streak .pop{display:inline-block;animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes spray{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.drop{animation:spray 1.1s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.drop{animation:none}}
+
+
+.loss{width:100%;display:flex;align-items:center;gap:8px;font:500 12px "JetBrains Mono",monospace;color:#ffb3a0}
+.loss .bar{flex:1;height:6px;border-radius:3px;background:#1a2a4a;overflow:hidden}
+.loss .bar i{display:block;height:100%;background:linear-gradient(90deg,#8ef0a8,#7fd4ff)}
+/* комната, стол, свеча, пергамент, перо и нож писца — 3D-сцена со склада (src/lib/parchment3d.js + ParchmentBench.vue) */
+.board.parch{border:1px solid #3a2618;border-radius:10px;padding:8px 10px 10px;user-select:none;background:#0c0906;gap:6px}
+.board.parch .cap{color:#e8d6ae;text-align:center;font-size:13px}
+.board.parch .streak{color:#cdb88e}.board.parch .streak b{color:#f2e5c2}
+.board.parch .loss{color:#f0b9a0}.board.parch .loss .bar{background:#241810}
+.board.parch .parch-stage{position:relative;width:calc(100% + 20px);flex:1 1 320px;min-height:290px;margin:0 -10px;overflow:hidden;border-block:1px solid #4a3a26;background:#0c0906;touch-action:none}
+.board.parch .parch-stage canvas.parch3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.board.parch .pslot{position:absolute;border-radius:50%;border:0;background:transparent;padding:0;cursor:grab;touch-action:none;z-index:2}
+.board.parch .pslot:active{cursor:grabbing}
+.board.parch .pslot:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.board.parch .pslot.sel{box-shadow:0 0 0 2px #ffd27a,0 0 14px #ffd27a88}
+.board.parch .pslot.hot{box-shadow:0 0 0 2px #e8c983,0 0 18px #e8c983aa;background:#e8c98322}
+/* сургучная печать в центре круга — точно как на складе (ParchmentBench.vue) */
+.board.parch .pseal{position:absolute;width:var(--s,62px);height:var(--s,62px);transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:50%;z-index:3}
+.board.parch .pseal .wax{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px #0008);transition:transform .26s cubic-bezier(.3,1.6,.5,1)}
+.board.parch .pseal.press .wax{transform:scale(.88) rotate(-6deg);filter:drop-shadow(0 1px 1px #000a)}
+.board.parch .pseal .gleam{animation:pgleam 2.8s ease-in-out infinite;transform-origin:-14px -18px}
+.board.parch .pseal-note{position:absolute;left:50%;top:100%;transform:translateX(-50%) rotate(-2deg);margin-top:3px;white-space:nowrap;
+  font:400 15px/1 Forum,Georgia,serif;color:#1a120c;text-shadow:0 0 4px #efe2c0,0 0 2px #efe2c0;pointer-events:none}
+.board.parch .pseal:focus-visible{outline:2px solid #7a2416;outline-offset:4px}
+@keyframes pgleam{0%,100%{opacity:.75}40%{opacity:1}55%{opacity:.6}70%{opacity:.95}}
+/* призрак перетаскиваемого знака (как v-drag на складе) */
+.board.parch .pghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);width:52px;height:52px;border-radius:50%;
+  background:#ead9ae;border:2px solid #7a2416;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.65)}
+.board.parch .pghost svg{width:68%;height:68%}
+.board.parch .nread{width:100%;min-height:28px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;border-radius:6px;
+  background:#140c07d8;border:1px solid #4a3a26;color:#e8d6ae;font:400 13.5px/1.25 "Alegreya Sans",system-ui,sans-serif;text-align:center}
+.board.parch .nread b{color:#ffe2a0;font-weight:600}
+.board.parch .nread i{color:#b89f78;font-style:normal;font-size:12.5px}
+.board.parch .btn{background:linear-gradient(180deg,#efe2c0,#d9c18c);color:#1a120c;border:1.5px solid #1a120c}
+.board.parch .btn:hover:not(:disabled),.board.parch .btn:hover:not([disabled]){background:linear-gradient(180deg,#fbf2dc,#e7d3a5);border-color:#1a120c;color:#1a120c}
+.board.parch .btn.ghost{background:transparent;color:#efe2c0;border-color:#efe2c066}
+.board.parch .btn.ghost:hover:not(:disabled),.board.parch .btn.ghost:hover:not([disabled]){background:#efe2c022;border-color:#efe2c0}
+.board.parch .gl g[stroke]{stroke:#1a120c!important}
+.board.parch .gl [stroke]:not([stroke="none"]){stroke:#1a120c!important}
+.board.parch .gl [fill]:not([fill="none"]){fill:#1a120c!important}
+
+</style></head><body><main>
+<nav><a href="Мини-игра — Эхо круга.html" class="">Эхо круга</a><a href="Мини-игра — Утечка.html" class="on">Утечка</a><a href="Мини-игра — Проведи поток.html" class="">Проведи поток</a><a href="Мини-игра — Что выйдет.html" class="">Что выйдет?</a><a href="Мини-игра — Сбор на такт.html" class="">Сбор на такт</a><a href="Мини-игра — Наполни узел.html" class="">Наполни узел</a><a href="Мини-игра — На износ.html" class="">На износ</a><a href="Мини-игра — Ведение потока.html" class="">Ведение потока</a></nav>
+<h1>Утечка</h1>
+<div class="where">интеллект · архив (предложено)</div>
+<p class="lead">В архивном свитке нарушена гармония цепи. Перетаскивайте знаки на другие места круга, чтобы переписать их и сберечь этер: нож писца выскабливает старую тушь, перо вписывает знак заново, а сургучная печать собирает круг.</p>
+<div class="lv" id="lv"></div>
+<div class="board parch" id="board">
+  <label class="hint"><input type="checkbox" id="hint" checked><select id="read"><option value="full">Разбор</option><option value="short">Пакеты</option></select></label>
+  <div class="streak" id="run"></div>
+  <div class="cap" id="cap"></div>
+  <div class="loss"><span>расход этера</span><span class="bar"><i id="lossbar"></i></span><span id="loss"></span></div>
+  <div class="parch-stage" id="stage" aria-label="Пергамент на столе: перетащите знак на другое место, чтобы переписать">
+    <div id="slots"></div>
+    <button type="button" class="pseal" id="seal" hidden aria-label="Собрать круг"></button>
+    <div class="pghost" id="ghost" hidden></div>
+  </div>
+  <div class="nread" id="nread"></div>
+  <div class="res" id="res"></div>
+  <div class="row"><button class="btn ghost" id="stop">Закончить</button><button class="btn ghost again" id="next">Другой круг</button></div>
+</div>
+</main>
+<script src="minigames-data.js"></script>
+<script>
+const DATA = window.MG_DATA;   // узлы, круги, утечки — prototypes/minigames-data.js, один на все игры
+let level = 0;
+const $ = id => document.getElementById(id);
+function levelBar(onPick) {
+  LEVELS.forEach((L, i) => { const b = document.createElement("button"); b.innerHTML = `${L.id}<small>${L.sub}</small>`;
+    b.onclick = () => { level = i; paint(); onPick(); }; $("lv").appendChild(b); });
+  const paint = () => [...$("lv").children].forEach((b, i) => b.classList.toggle("on", i === level));
+  paint();
+}
+const MG_BASE = [10, 14, 18, 22, 26], MG_Q_MAX = 3, ECHO_Q = 6, OUT_Q = 4, BEAT_Q = 8, TRAIN_VEIN_S = 2;
+const FUEL = { units: 12, ml: 0.25, ripHp: 20 };   // тренировка: в игре — этер спутника (сколько «кругов») и сеть за безупречный круг
+const XP = (q, endless) => Math.round(MG_BASE[level] * Math.max(0, endless ? q || 0 : Math.min(MG_Q_MAX, q || 0)));   // опыт — как в игре
+/* в игре — засчитать итог; страница, открытая окном в заставе (prototypes/Застава — воксели.html, 03.12.2026), отдаёт итог ей */
+const DONE = q => { try { if (window.parent !== window) window.parent.postMessage({ zastavaMg: true, q }, location.origin); } catch (e) {} };
+let onDestroy = null;
+const NS = "http://www.w3.org/2000/svg";
+const LEVELS = [
+  { id: "I", n: [3], sub: "3 узла" }, { id: "II", n: [5], sub: "5 узлов" }, { id: "III", n: [7], sub: "7 узлов" },
+  { id: "IV", n: [3, 3], sub: "2 × 3" }, { id: "V", n: [7, 7], sub: "2 × 7" }
+];
+const rint = n => Math.floor(Math.random() * n);
+const pickR = a => a[rint(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fmtE = x => Math.round(x).toLocaleString("ru-RU");
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+/* Круги: один — по центру, два (переупаковка) — рядом, связаны нитями. */
+function layout(ns) {
+  const circles = ns.length === 1 ? [{ cx: 180, cy: 120, r: 92 }] : [{ cx: 92, cy: 120, r: 70 }, { cx: 268, cy: 120, r: 70 }];
+  const nodes = [];
+  ns.forEach((n, c) => { const C = circles[c]; C.n = n; for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / n; nodes.push({ c, k, a, x: C.cx + C.r * Math.cos(a), y: C.cy + C.r * Math.sin(a) }); } });
+  return { circles, nodes };
+}
+function frame(svg, circles, nodes, { chords = true, core = true } = {}) {
+  circles.forEach((C, c) => {
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 14, fill: "#070c18", "fill-opacity": .5, stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 8, fill: "none", stroke: "#2f5f7a", "stroke-width": 1, "stroke-dasharray": "4 6" }, svg);
+    const own = nodes.filter(n => n.c === c);
+    if (chords) own.forEach((a, i) => own.slice(i + 1).forEach(b => el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#1d3446", "stroke-width": 1 }, svg)));
+    if (core) el("circle", { cx: C.cx, cy: C.cy, r: 16, fill: "#070c18", stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+  });
+  if (circles.length === 2) for (let k = 0; k < 3; k++) el("line", { x1: circles[0].cx + circles[0].r + 14, y1: 100 + k * 20, x2: circles[1].cx - circles[1].r - 14, y2: 110 + k * 10, stroke: "#7fd4ff", "stroke-width": 1.4, "stroke-dasharray": "4 4", opacity: .6 }, svg);
+}
+/* Знак узла — разметка мастерской (src/lib/ui.js → glyphSVG). */
+function glyph(parent, key, x, y, s) {
+  const g = el("g", { class: "gl", transform: `translate(${x - s / 2},${y - s / 2})` }, parent);
+  if (key && DATA.nodes[key]) g.innerHTML = DATA.nodes[key].svg.replace("<svg ", `<svg width="${s}" height="${s}" `);
+  return g;
+}
+const glyphHTML = (key, cls = "") => key && DATA.nodes[key] ? `<span class="gl ${cls}">${DATA.nodes[key].svg}</span>` : "";
+const plural = (n, one, few, many) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; };
+const verdict = acc => acc >= 0.99 ? "Безупречно" : acc >= 0.7 ? "Хорошо" : acc >= 0.4 ? "Неплохо" : "Не вышло";
+/* Бесконечный режим (решено 06.10.2026): задача за задачей, пока не «Закончить». Задача на 70% и выше — серия растёт,
+   множитель ×1, ×1,1 … ×2; ниже — серия с нуля. Опыт — Σ точность × множитель, без потолка (как runQ в game/minigames.js). */
+const RUN = { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat: "", t: 0 };
+const runMult = st => Math.min(2, 1 + 0.1 * (Math.max(1, st) - 1));
+const fmtMul = m => "×" + String(Math.round(m * 10) / 10).replace(".", ",");
+function runBar(pop) {
+  const el = $("run"); if (!el) return;
+  const next = runMult(RUN.streak + 1);
+  el.innerHTML = `<span>серия <b>${RUN.streak}</b></span><span class="m${next >= 2 ? " hot" : ""}${pop ? " pop" : ""}">${fmtMul(next)}</span>` +
+    `<span class="xp">опыт +${XP(RUN.q, true)}</span>`;
+}
+function runStart(stat, words = ["Задач", "удачных"]) {
+  Object.assign(RUN, { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat, words });
+  const b = $("stop"); if (b) { b.hidden = false; b.onclick = runStop; }
+  runBar(false);
+}
+/* Задача решена (acc 0…1): в копилку, серия, и через ms — следующая (next). */
+function ROUND(acc, next, ms = 2400) {
+  if (RUN.over) return;
+  const ok = acc >= 0.7;
+  RUN.n++; RUN.streak = ok ? RUN.streak + 1 : 0; RUN.best = Math.max(RUN.best, RUN.streak); if (ok) RUN.good++;
+  RUN.q += acc * (ok ? runMult(RUN.streak) : 1);
+  runBar(ok);
+  clearTimeout(RUN.t); RUN.t = setTimeout(() => { if (!RUN.over) next(); }, ms);
+}
+function runStop() {
+  if (RUN.over) return; RUN.over = true; clearTimeout(RUN.t);
+  const b = $("stop"); if (b) b.hidden = true;
+  if (RUN.n) DONE(RUN.q);                     // ни одной задачи — не засчитывается (и час не тратится)
+  $("res").innerHTML = RUN.n ? `${RUN.words[0]}: ${RUN.n}, ${RUN.words[1]} ${RUN.good} · лучшая серия ${RUN.best} (${fmtMul(runMult(RUN.best))})<br>${RUN.stat} <b>+${XP(RUN.q, true)}</b> опыта`
+                             : "Ни одной задачи — опыта нет";
+  if (RUN.onStop) RUN.onStop();
+}
+
+
+const INK = "#1a120c";
+let P = null, VIEW = [], bench = null, firstSheet = true;
+let done = false, busy = false, animToken = 0;
+let initialCost = 0, currentCost = 0, optimalCost = 0;
+let selectedIdx = null, hotIdx = null;
+
+/* Сургучная печать со склада (ParchmentBench.vue) */
+const WAX_PTS = (() => {
+  const pts = [];
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28 * Math.PI * 2, r = 44 + Math.sin(i * 2.7) * 2.6 + Math.sin(i * 5.3 + 1) * 1.8 + (i % 7 === 3 ? 4 : 0);
+    pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
+  }
+  return pts.join(" ");
+})();
+const sealStar = n => {
+  const step = n === 7 ? 3 : n === 5 ? 2 : 1;
+  const pt = k => { const a = -Math.PI / 2 + k * step * 2 * Math.PI / n; return `${(Math.cos(a) * 20).toFixed(1)} ${(Math.sin(a) * 20).toFixed(1)}`; };
+  return "M" + [...Array(n)].map((_, k) => pt(k)).join(" L") + " Z";
+};
+const sealDots = n => [...Array(n)].map((_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return [Math.cos(a) * 20, Math.sin(a) * 20]; });
+
+function renderSealSVG(n) {
+  const star = sealStar(n);
+  const dots = sealDots(n).map(d => `<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="${n > 5 ? 2.2 : 3}"/>`).join("");
+  $("seal").innerHTML = `<svg class="wax" viewBox="-50 -50 100 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="leak-pwax" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#c2382a"/><stop offset=".55" stop-color="#8e1a14"/><stop offset="1" stop-color="#4e0a08"/></radialGradient>
+      <radialGradient id="leak-pgleam" cx=".32" cy=".28" r=".35"><stop offset="0" stop-color="#ffd9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <polygon points="${WAX_PTS}" fill="#2a0604" opacity=".55" transform="translate(2.5 3.5)"/>
+    <polygon points="${WAX_PTS}" fill="url(#leak-pwax)" stroke="#3a0705" stroke-width="1.2"/>
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#3a0705" stroke-width="2.6" opacity=".8" transform="translate(-.8 -.8)"><circle r="27"/><circle r="20"/><path d="${star}"/></g>
+      <g stroke="#e0705a" stroke-width="1.4" opacity=".55" transform="translate(.9 .9)"><circle r="27"/><circle r="20"/><path d="${star}"/></g>
+    </g>
+    <g fill="#3a0705" opacity=".85">${dots}<circle r="4"/></g>
+    <ellipse class="gleam" cx="-14" cy="-18" rx="20" ry="13" fill="url(#leak-pgleam)"/>
+  </svg><span class="pseal-note">собрать</span>`;
+}
+
+/* Знак чёрной тушью на 160 px — точно как на складе (ParchmentBench.vue) */
+function inkGlyphSVG(key) {
+  const raw = (key && DATA.nodes[key] && DATA.nodes[key].svg) || '<svg viewBox="-24 -24 48 48"></svg>';
+  return raw
+    .replace(/stroke="(?!none)[^"]+"/g, `stroke="${INK}"`)
+    .replace(/fill="(?!none)[^"]+"/g, `fill="${INK}"`)
+    .replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(+w * 3.2).toFixed(2)}"`)
+    .replace(/ opacity="[\d.]+"/g, "");
+}
+function coreInkSVG() {
+  return `<svg viewBox="-24 -24 48 48"><circle r="11" fill="none" stroke="${INK}" stroke-width="3.2"/><circle r="4.5" fill="${INK}"/></svg>`;
+}
+
+/* Поднимаем 3D-сцену склада (стол, свеча, пергамент, перо и нож писца) */
+if (typeof createParchment === "function") {
+  try { bench = createParchment($("stage"), { inkGlyphSVG, coreInkSVG }); } catch (e) { bench = null; }
+}
+if (bench) {
+  bench.onResize = refreshRects;
+  onDestroy = () => { if (bench) bench.dispose(); bench = null; };
+}
+
+const ELEM_COST = { fire: 3.0, air: 2.0, water: 1.5, earth: 1.0, ether: 1.2 };
+function slotCost(slot) {
+  if (!slot || !slot.k || !DATA.nodes[slot.k]) return 0.5;
+  const n = DATA.nodes[slot.k];
+  return n.cost || ELEM_COST[n.mat] || 1.0;
+}
+function calcTotalCost(circles) {
+  let total = 0;
+  circles.forEach(c => {
+    let sum = 0, orderOK = true;
+    for (let i = 0; i < c.slots.length; i++) {
+      const w = slotCost(c.slots[i]);
+      sum += w * 24 * Math.pow(1.2, i);
+      if (i > 0 && w > slotCost(c.slots[i - 1])) orderOK = false;
+    }
+    total += orderOK ? sum : sum * 1.35;
+  });
+  return Math.round(total);
+}
+
+function nodeReading(slot) {
+  if (!slot || !slot.k || !DATA.nodes[slot.k]) return "пустое место";
+  const d = DATA.nodes[slot.k], rd = $("read") ? $("read").value : "full";
+  return rd === "full" && d.full ? d.full : d.short;
+}
+function updateReadBar(idx = selectedIdx) {
+  const box = $("nread"); if (!box) return;
+  if (idx !== null && VIEW[idx] && P) {
+    const v = VIEW[idx], s = P[v.c].slots[v.k];
+    box.innerHTML = `<span>место ${idx + 1}: <b>${nodeReading(s)}</b> · <i>перетащите на другое место, чтобы переписать</i></span>`;
+  } else {
+    box.innerHTML = `<i>перетащите узел на другое место, чтобы выскоблить и переписать знак</i>`;
+  }
+}
+
+function updateCostDisplay() {
+  if (!P) return;
+  currentCost = calcTotalCost(P);
+  const pct = initialCost ? Math.round((currentCost / initialCost) * 100) : 100;
+  $("loss").textContent = `${fmtE(currentCost)} Э (было ${fmtE(initialCost)} Э)`;
+  $("lossbar").style.width = Math.min(100, Math.max(10, pct)) + "%";
+  $("lossbar").style.background = currentCost < initialCost ? "linear-gradient(90deg,#8ef0a8,#7fd4ff)" : "linear-gradient(90deg,#ff8080,#ffb36b)";
+  const spellName = P[0].spell || "Свиток";
+  const phenName = P[0].phen ? ` · ${P[0].phen}` : "";
+  $("cap").textContent = P.length === 2 ? `Переупаковка двух кругов${phenName}` : `Круг: ${spellName}${phenName}`;
+}
+
+function refreshRects() {
+  if (!P) return;
+  const rects = bench ? bench.slotRects() : VIEW.map((_, i) => ({ x: 60 + i * 40, y: 140, r: 24 }));
+  const mid = bench ? bench.centerRect() : { x: 180, y: 140, r: 52 };
+  const host = $("slots");
+  while (host.children.length < VIEW.length) {
+    const idx = host.children.length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pslot";
+    b.dataset.slot = String(idx);
+    b.onpointerdown = e => startSlotDrag(idx, e);
+    host.appendChild(b);
+  }
+  while (host.children.length > VIEW.length) host.lastChild.remove();
+
+  VIEW.forEach((v, i) => {
+    const r = rects[i] || { x: 0, y: 0, r: 24 };
+    const b = host.children[i];
+    const s = P[v.c].slots[v.k];
+    b.style.left = (r.x - r.r) + "px";
+    b.style.top = (r.y - r.r) + "px";
+    b.style.width = (r.r * 2) + "px";
+    b.style.height = (r.r * 2) + "px";
+    b.classList.toggle("sel", selectedIdx === i);
+    b.classList.toggle("hot", hotIdx === i);
+    b.setAttribute("aria-label", `Место ${i + 1}: ${nodeReading(s)}`);
+  });
+
+  const sealBtn = $("seal");
+  sealBtn.style.left = mid.x + "px";
+  sealBtn.style.top = mid.y + "px";
+  sealBtn.style.setProperty("--s", Math.max(54, mid.r * (P.length === 2 ? 0.88 : 1.05)) + "px");
+  sealBtn.hidden = done || busy;
+}
+
+/* Перетаскивание узла на другое место (чтобы переписать знак — только перетаскиванием, тап лишь читает узел) */
+function startSlotDrag(idx, e) {
+  if (done || busy || (e.pointerType === "mouse" && e.button !== 0)) return;
+  const v = VIEW[idx], slot = P[v.c].slots[v.k];
+  if (!slot || !slot.k) return;
+  e.preventDefault();
+  const btn = e.currentTarget, pid = e.pointerId, sx = e.clientX, sy = e.clientY;
+  try { btn.setPointerCapture(pid); } catch (_) {}
+  let moved = false;
+  const ghost = $("ghost");
+  updateReadBar(idx);
+
+  const onMove = ev => {
+    if (ev.pointerId !== pid) return;
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+      moved = true;
+      ghost.innerHTML = `<span class="gl">${DATA.nodes[slot.k] ? DATA.nodes[slot.k].svg : ""}</span>`;
+      ghost.hidden = false;
+    }
+    if (moved) {
+      ghost.style.left = ev.clientX + "px";
+      ghost.style.top = ev.clientY + "px";
+      const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
+      const slotEl = elUnder && elUnder.closest ? elUnder.closest("[data-slot]") : null;
+      const tIdx = slotEl ? +slotEl.dataset.slot : null;
+      const nextHot = (tIdx !== null && tIdx !== idx) ? tIdx : null;
+      if (nextHot !== hotIdx) { hotIdx = nextHot; refreshRects(); }
+    }
+  };
+  const onEnd = ev => {
+    if (ev.pointerId !== pid) return;
+    btn.removeEventListener("pointermove", onMove);
+    btn.removeEventListener("pointerup", onEnd);
+    btn.removeEventListener("pointercancel", onEnd);
+    try { btn.releasePointerCapture(pid); } catch (_) {}
+    ghost.hidden = true;
+    const target = hotIdx;
+    hotIdx = null;
+    if (moved) {
+      if (ev.type !== "pointercancel" && target !== null && target !== idx) {
+        selectedIdx = null;
+        swapSlots(idx, target);
+      } else {
+        refreshRects();
+      }
+      return;
+    }
+    if (ev.type === "pointerup") {
+      selectedIdx = selectedIdx === idx ? null : idx;
+      updateReadBar(selectedIdx);
+      refreshRects();
+    }
+  };
+  btn.addEventListener("pointermove", onMove);
+  btn.addEventListener("pointerup", onEnd);
+  btn.addEventListener("pointercancel", onEnd);
+}
+
+async function swapSlots(idxA, idxB) {
+  if (idxA === idxB || done || busy) return;
+  const nodeA = VIEW[idxA], nodeB = VIEW[idxB];
+  if (!nodeA || !nodeB) return;
+  busy = true;
+  selectedIdx = null;
+  refreshRects();
+  const myToken = ++animToken;
+
+  const slotA = P[nodeA.c].slots[nodeA.k];
+  const slotB = P[nodeB.c].slots[nodeB.k];
+  P[nodeA.c].slots[nodeA.k] = slotB;
+  P[nodeB.c].slots[nodeB.k] = slotA;
+  const targetKeys = VIEW.map(v => P[v.c].slots[v.k].k || null);
+
+  if (bench) {
+    /* 1. Нож писца выскабливает оба старых знака (на 4-й раз лист сминают в комок и переписывают на чистом) */
+    let renewed = false;
+    if (slotA.k) {
+      const r = await bench.scrape(idxA, targetKeys);
+      if (myToken !== animToken) return;
+      renewed = r && r.renewed;
+    }
+    if (!renewed && slotB.k) {
+      const r = await bench.scrape(idxB, targetKeys);
+      if (myToken !== animToken) return;
+      renewed = r && r.renewed;
+    }
+    /* 2. Перо вписывает переставленные знаки свежей тушью */
+    if (!renewed) {
+      if (slotB.k) { await bench.write(idxA, slotB.k, true); if (myToken !== animToken) return; }
+      if (slotA.k) { await bench.write(idxB, slotA.k, true); if (myToken !== animToken) return; }
+    }
+  }
+
+  busy = false;
+  updateCostDisplay();
+  updateReadBar(null);
+  refreshRects();
+}
+
+async function newPuzzle() {
+  const myToken = ++animToken;
+  P = pickR(DATA.leaks[level]).map(c => ({ ...c, slots: c.slots.map(s => ({ ...s })) }));
+  done = false;
+  busy = true;
+  selectedIdx = null;
+  hotIdx = null;
+  $("res").innerHTML = "";
+
+  P.forEach(c => {
+    for (let att = 0; att < 10; att++) {
+      let sorted = true;
+      for (let i = 1; i < c.slots.length; i++) if (slotCost(c.slots[i]) > slotCost(c.slots[i - 1])) { sorted = false; break; }
+      if (!sorted) break;
+      shuffle(c.slots);
+    }
+  });
+
+  initialCost = calcTotalCost(P);
+  const optCircles = P.map(c => ({ ...c, slots: [...c.slots].sort((a, b) => slotCost(b) - slotCost(a)) }));
+  optimalCost = calcTotalCost(optCircles);
+  if (optimalCost >= initialCost) optimalCost = Math.round(initialCost * 0.65);
+
+  VIEW = [];
+  P.forEach((c, cIdx) => { for (let k = 0; k < c.size; k++) VIEW.push({ c: cIdx, k }); });
+  renderSealSVG(P[0].size);
+  updateCostDisplay();
+  updateReadBar(null);
+
+  const spec = P.length === 1 ? P[0].size : P.map(c => c.size);
+  if (bench) {
+    if (firstSheet) {
+      firstSheet = false;
+      await bench.setSize(spec, { instant: true });
+    } else {
+      await bench.swap(spec);
+    }
+    if (myToken !== animToken) return;
+    refreshRects();
+    const speed = VIEW.length > 5 ? "burst" : true;
+    for (let i = 0; i < VIEW.length; i++) {
+      if (myToken !== animToken) return;
+      const s = P[VIEW[i].c].slots[VIEW[i].k];
+      if (s && s.k) await bench.write(i, s.k, speed);
+    }
+    if (myToken !== animToken) return;
+  }
+  busy = false;
+  refreshRects();
+}
+
+async function seal() {
+  if (done || busy) return;
+  done = true;
+  busy = true;
+  selectedIdx = null;
+  updateReadBar(null);
+  const myToken = ++animToken;
+
+  const sealBtn = $("seal");
+  sealBtn.classList.add("press");
+  await wait(260);
+  if (myToken !== animToken) return;
+  sealBtn.classList.remove("press");
+  sealBtn.hidden = true;
+  refreshRects();
+
+  if (bench) {
+    await bench.inkAll();
+    if (myToken !== animToken) return;
+  }
+  busy = false;
+
+  currentCost = calcTotalCost(P);
+  const saved = initialCost - currentCost;
+  const maxSaved = initialCost - optimalCost;
+
+  if (saved > 0) {
+    const acc = Math.min(1, Math.max(0.15, maxSaved > 0 ? saved / maxSaved : 1));
+    const pct = Math.round((saved / initialCost) * 100);
+    ROUND(acc, newPuzzle, 2400);
+    $("res").innerHTML = `<b>✓ Собрано</b>: расход снизился с ${fmtE(initialCost)} до ${fmtE(currentCost)} Э<br><small>Сбережено ${fmtE(saved)} Э (${pct}%)</small>`;
+  } else if (saved === 0) {
+    ROUND(0, newPuzzle, 2600);
+    $("res").innerHTML = `<b>Без изменений</b>: расход остался ${fmtE(currentCost)} Э<br><small>0 опыта · баланс цепи не изменился</small>`;
+  } else {
+    ROUND(0, newPuzzle, 2800);
+    $("res").innerHTML = `<b>Растрата возросла</b> на ${fmtE(-saved)} Э!<br><small>Расход вырос со ${fmtE(initialCost)} до ${fmtE(currentCost)} Э · 0 опыта</small>`;
+  }
+}
+
+$("seal").onclick = seal;
+$("next").onclick = newPuzzle;
+if ($("read")) $("read").onchange = () => { updateReadBar(); refreshRects(); };
+if ($("hint")) $("hint").onchange = () => refreshRects();
+RUN.onStop = () => { done = true; busy = false; animToken++; refreshRects(); };
+levelBar(() => { runStart("интеллект"); newPuzzle(); });
+runStart("интеллект");
+newPuzzle();
+
+</script></body></html>

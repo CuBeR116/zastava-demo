@@ -1,0 +1,2905 @@
+{
+ "rate": 48000,
+ "sets": {
+  "day": {
+   "file": "day.mp3?v=d75c7bcb",
+   "dur": 249.26,
+   "offset": 0.0,
+   "kb": 2435
+  },
+  "night": {
+   "file": "night.mp3?v=a5647a82",
+   "dur": 204.35,
+   "offset": 0.0,
+   "kb": 1996
+  },
+  "mg": {
+   "file": "mg.mp3?v=4b2d08ba",
+   "dur": 70.9,
+   "offset": 0.0,
+   "kb": 693
+  },
+  "town": {
+   "file": "town.mp3?v=5c09eae7",
+   "dur": 99.25,
+   "offset": 0.0,
+   "kb": 970
+  },
+  "weather": {
+   "file": "weather.mp3?v=36fa868d",
+   "dur": 81.45,
+   "offset": 0.0,
+   "kb": 796
+  },
+  "winter": {
+   "file": "winter.mp3?v=9fa5d390",
+   "dur": 57.6,
+   "offset": 0.0,
+   "kb": 563
+  }
+ },
+ "sounds": {
+  "wall_put": {
+   "set": "day",
+   "v": [
+    [
+     0.25,
+     0.35
+    ],
+    [
+     0.85,
+     0.35
+    ],
+    [
+     1.45,
+     0.35
+    ],
+    [
+     2.05,
+     0.35
+    ],
+    [
+     2.65,
+     0.35
+    ],
+    [
+     3.25,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "gate_put": {
+   "set": "day",
+   "v": [
+    [
+     3.85,
+     0.7
+    ],
+    [
+     4.8,
+     0.7
+    ],
+    [
+     5.75,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "wall_up_stone": {
+   "set": "day",
+   "v": [
+    [
+     6.7,
+     0.5
+    ],
+    [
+     7.45,
+     0.5
+    ],
+    [
+     8.2,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "wall_up_hewn": {
+   "set": "day",
+   "v": [
+    [
+     8.95,
+     0.5
+    ],
+    [
+     9.7,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "wall_up_iron": {
+   "set": "day",
+   "v": [
+    [
+     10.45,
+     0.6
+    ],
+    [
+     11.3,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "erase_wood": {
+   "set": "day",
+   "v": [
+    [
+     12.15,
+     0.5
+    ],
+    [
+     12.9,
+     0.5
+    ],
+    [
+     13.65,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "erase_stone": {
+   "set": "day",
+   "v": [
+    [
+     14.4,
+     0.55
+    ],
+    [
+     15.2,
+     0.55
+    ],
+    [
+     16.0,
+     0.55
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "bld_erase": {
+   "set": "day",
+   "v": [
+    [
+     16.8,
+     1.5
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "repair": {
+   "set": "day",
+   "v": [
+    [
+     18.55,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "place_base": {
+   "set": "day",
+   "v": [
+    [
+     19.8,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "upgrade": {
+   "set": "day",
+   "v": [
+    [
+     20.75,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "lack": {
+   "set": "day",
+   "v": [
+    [
+     22.4,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "bad_spot": {
+   "set": "day",
+   "v": [
+    [
+     23.1,
+     0.25
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "lift": {
+   "set": "day",
+   "v": [
+    [
+     23.6,
+     0.55
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "drop_cancel": {
+   "set": "day",
+   "v": [
+    [
+     24.4,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "move_put": {
+   "set": "day",
+   "v": [
+    [
+     25.0,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "del_ask": {
+   "set": "day",
+   "v": [
+    [
+     25.75,
+     0.4
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "shut_close": {
+   "set": "day",
+   "v": [
+    [
+     26.4,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "shut_open": {
+   "set": "day",
+   "v": [
+    [
+     27.25,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "flag_put": {
+   "set": "day",
+   "v": [
+    [
+     28.1,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "flag_pull": {
+   "set": "day",
+   "v": [
+    [
+     29.05,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "bld_saw": {
+   "set": "day",
+   "v": [
+    [
+     29.75,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_quarry": {
+   "set": "day",
+   "v": [
+    [
+     31.4,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_tower": {
+   "set": "day",
+   "v": [
+    [
+     32.95,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_hut": {
+   "set": "day",
+   "v": [
+    [
+     34.5,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_farm": {
+   "set": "day",
+   "v": [
+    [
+     36.05,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_hunt": {
+   "set": "day",
+   "v": [
+    [
+     37.6,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_pasture": {
+   "set": "day",
+   "v": [
+    [
+     39.05,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_canteen": {
+   "set": "day",
+   "v": [
+    [
+     40.6,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_store": {
+   "set": "day",
+   "v": [
+    [
+     42.15,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_outpost": {
+   "set": "day",
+   "v": [
+    [
+     43.6,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_camp": {
+   "set": "day",
+   "v": [
+    [
+     45.15,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_shrine": {
+   "set": "day",
+   "v": [
+    [
+     46.8,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_tar": {
+   "set": "day",
+   "v": [
+    [
+     48.65,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_trophy": {
+   "set": "day",
+   "v": [
+    [
+     50.2,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_infirmary": {
+   "set": "day",
+   "v": [
+    [
+     51.65,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "keep_up": {
+   "set": "day",
+   "v": [
+    [
+     53.1,
+     2.4
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "spec_shield": {
+   "set": "day",
+   "v": [
+    [
+     55.75,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_spear": {
+   "set": "day",
+   "v": [
+    [
+     57.4,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_archer": {
+   "set": "day",
+   "v": [
+    [
+     59.05,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_fire": {
+   "set": "day",
+   "v": [
+    [
+     60.7,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_ice": {
+   "set": "day",
+   "v": [
+    [
+     62.35,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_earth": {
+   "set": "day",
+   "v": [
+    [
+     64.0,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "spec_air": {
+   "set": "day",
+   "v": [
+    [
+     65.65,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "lp_saw": {
+   "set": "day",
+   "v": [
+    [
+     67.3,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "tree_fall": {
+   "set": "day",
+   "v": [
+    [
+     73.55,
+     2.2
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "lp_quarry": {
+   "set": "day",
+   "v": [
+    [
+     76.0,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "lp_farm": {
+   "set": "day",
+   "v": [
+    [
+     82.25,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_pasture": {
+   "set": "day",
+   "v": [
+    [
+     88.5,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_hunt": {
+   "set": "day",
+   "v": [
+    [
+     94.75,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "lp_canteen": {
+   "set": "day",
+   "v": [
+    [
+     101.0,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "lp_camp": {
+   "set": "day",
+   "v": [
+    [
+     107.25,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "lp_shrine": {
+   "set": "day",
+   "v": [
+    [
+     113.5,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_tar": {
+   "set": "day",
+   "v": [
+    [
+     119.75,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_squad_idle": {
+   "set": "day",
+   "v": [
+    [
+     126.0,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -20
+  },
+  "res_wood": {
+   "set": "day",
+   "v": [
+    [
+     132.25,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "res_stone": {
+   "set": "day",
+   "v": [
+    [
+     133.3,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "res_food": {
+   "set": "day",
+   "v": [
+    [
+     134.35,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "res_meat": {
+   "set": "day",
+   "v": [
+    [
+     135.3,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "cart_go": {
+   "set": "day",
+   "v": [
+    [
+     136.25,
+     1.3
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "lp_cart": {
+   "set": "day",
+   "v": [
+    [
+     137.8,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "keep_gate": {
+   "set": "day",
+   "v": [
+    [
+     142.05,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "cart_break": {
+   "set": "day",
+   "v": [
+    [
+     143.7,
+     1.5
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "store_full": {
+   "set": "day",
+   "v": [
+    [
+     145.45,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "meal": {
+   "set": "day",
+   "v": [
+    [
+     146.3,
+     1.4
+    ],
+    [
+     147.95,
+     1.4
+    ],
+    [
+     149.6,
+     1.4
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "meal_tasty": {
+   "set": "day",
+   "v": [
+    [
+     151.25,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "meal_empty": {
+   "set": "day",
+   "v": [
+    [
+     153.1,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "parch_open": {
+   "set": "day",
+   "v": [
+    [
+     154.35,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "parch_close": {
+   "set": "day",
+   "v": [
+    [
+     155.05,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -15
+  },
+  "page": {
+   "set": "day",
+   "v": [
+    [
+     155.65,
+     0.3
+    ],
+    [
+     156.2,
+     0.3
+    ],
+    [
+     156.75,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -16
+  },
+  "pen": {
+   "set": "day",
+   "v": [
+    [
+     157.3,
+     0.15
+    ]
+   ],
+   "loop": false,
+   "vol": -17
+  },
+  "seal": {
+   "set": "day",
+   "v": [
+    [
+     157.7,
+     0.55
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "cancel": {
+   "set": "day",
+   "v": [
+    [
+     158.5,
+     0.25
+    ]
+   ],
+   "loop": false,
+   "vol": -16
+  },
+  "clock_open": {
+   "set": "day",
+   "v": [
+    [
+     159.0,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -13
+  },
+  "clock_close": {
+   "set": "day",
+   "v": [
+    [
+     159.7,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "night_wall": {
+   "set": "day",
+   "v": [
+    [
+     160.25,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "night_sleep": {
+   "set": "day",
+   "v": [
+    [
+     161.2,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "mg_door": {
+   "set": "day",
+   "v": [
+    [
+     162.15,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "mg_low": {
+   "set": "day",
+   "v": [
+    [
+     163.4,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "mg_high": {
+   "set": "day",
+   "v": [
+    [
+     164.45,
+     1.1
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "mage_broken": {
+   "set": "day",
+   "v": [
+    [
+     165.8,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "tools_open": {
+   "set": "day",
+   "v": [
+    [
+     167.05,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -13
+  },
+  "tools_close": {
+   "set": "day",
+   "v": [
+    [
+     167.75,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "take_wall": {
+   "set": "day",
+   "v": [
+    [
+     168.35,
+     0.25
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "put_down": {
+   "set": "day",
+   "v": [
+    [
+     168.85,
+     0.2
+    ]
+   ],
+   "loop": false,
+   "vol": -15
+  },
+  "thick": {
+   "set": "day",
+   "v": [
+    [
+     169.3,
+     0.2
+    ]
+   ],
+   "loop": false,
+   "vol": -15
+  },
+  "pause_in": {
+   "set": "day",
+   "v": [
+    [
+     169.75,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "pause_out": {
+   "set": "day",
+   "v": [
+    [
+     170.35,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "speed": {
+   "set": "day",
+   "v": [
+    [
+     170.95,
+     0.18
+    ],
+    [
+     171.38,
+     0.18
+    ],
+    [
+     171.81,
+     0.18
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "compass": {
+   "set": "day",
+   "v": [
+    [
+     172.24,
+     0.25
+    ]
+   ],
+   "loop": false,
+   "vol": -15
+  },
+  "token": {
+   "set": "day",
+   "v": [
+    [
+     172.74,
+     0.22
+    ]
+   ],
+   "loop": false,
+   "vol": -13
+  },
+  "tut_show": {
+   "set": "day",
+   "v": [
+    [
+     173.21,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "tut_ok": {
+   "set": "day",
+   "v": [
+    [
+     173.91,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "day_intro": {
+   "set": "day",
+   "v": [
+    [
+     174.46,
+     4.0
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "day_hour": {
+   "set": "day",
+   "v": [
+    [
+     178.71,
+     0.25
+    ],
+    [
+     179.21,
+     0.25
+    ],
+    [
+     179.71,
+     0.25
+    ]
+   ],
+   "loop": false,
+   "vol": -17
+  },
+  "day_next": {
+   "set": "day",
+   "v": [
+    [
+     180.21,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "to_battle": {
+   "set": "day",
+   "v": [
+    [
+     181.66,
+     3.0
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "night_hour": {
+   "set": "day",
+   "v": [
+    [
+     184.91,
+     2.6
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "lp_day_morning": {
+   "set": "day",
+   "v": [
+    [
+     187.76,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_day_noon": {
+   "set": "day",
+   "v": [
+    [
+     198.01,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_day_evening": {
+   "set": "day",
+   "v": [
+    [
+     208.26,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_night_quiet": {
+   "set": "day",
+   "v": [
+    [
+     218.51,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_night_fog": {
+   "set": "day",
+   "v": [
+    [
+     228.76,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -19
+  },
+  "lp_night_blood": {
+   "set": "day",
+   "v": [
+    [
+     239.01,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -19
+  },
+  "horde_howl": {
+   "set": "night",
+   "v": [
+    [
+     0.25,
+     2.6
+    ],
+    [
+     3.1,
+     2.6
+    ],
+    [
+     5.95,
+     2.6
+    ],
+    [
+     8.8,
+     2.6
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "lp_horde_far": {
+   "set": "night",
+   "v": [
+    [
+     11.65,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "lp_horde_near": {
+   "set": "night",
+   "v": [
+    [
+     19.9,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "lp_gnaw_wood": {
+   "set": "night",
+   "v": [
+    [
+     26.15,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "lp_gnaw_stone": {
+   "set": "night",
+   "v": [
+    [
+     30.4,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "lp_gnaw_keep": {
+   "set": "night",
+   "v": [
+    [
+     34.65,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -9
+  },
+  "wall_break_wood": {
+   "set": "night",
+   "v": [
+    [
+     38.9,
+     0.8
+    ],
+    [
+     39.95,
+     0.8
+    ],
+    [
+     41.0,
+     0.8
+    ],
+    [
+     42.05,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "wall_break_stone": {
+   "set": "night",
+   "v": [
+    [
+     43.1,
+     0.9
+    ],
+    [
+     44.25,
+     0.9
+    ],
+    [
+     45.4,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "wall_break_iron": {
+   "set": "night",
+   "v": [
+    [
+     46.55,
+     1.0
+    ],
+    [
+     47.8,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "bld_ruin": {
+   "set": "night",
+   "v": [
+    [
+     49.05,
+     2.6
+    ],
+    [
+     51.9,
+     2.6
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "store_ruin": {
+   "set": "night",
+   "v": [
+    [
+     54.75,
+     2.6
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "lp_garrison_fight": {
+   "set": "night",
+   "v": [
+    [
+     57.6,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "man_down": {
+   "set": "night",
+   "v": [
+    [
+     61.85,
+     0.9
+    ],
+    [
+     63.0,
+     0.9
+    ],
+    [
+     64.15,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "man_respawn": {
+   "set": "night",
+   "v": [
+    [
+     65.3,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "keep_stones": {
+   "set": "night",
+   "v": [
+    [
+     66.55,
+     0.6
+    ],
+    [
+     67.4,
+     0.6
+    ],
+    [
+     68.25,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "keep_crumble": {
+   "set": "night",
+   "v": [
+    [
+     69.1,
+     3.0
+    ],
+    [
+     72.35,
+     3.0
+    ],
+    [
+     75.6,
+     3.0
+    ],
+    [
+     78.85,
+     3.0
+    ]
+   ],
+   "loop": false,
+   "vol": -3
+  },
+  "keep_alarm": {
+   "set": "night",
+   "v": [
+    [
+     82.1,
+     3.0
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "all_out": {
+   "set": "night",
+   "v": [
+    [
+     85.35,
+     2.2
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "night_won": {
+   "set": "night",
+   "v": [
+    [
+     87.8,
+     3.0
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "reward_spell": {
+   "set": "night",
+   "v": [
+    [
+     91.05,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "keep_fell": {
+   "set": "night",
+   "v": [
+    [
+     92.9,
+     4.0
+    ]
+   ],
+   "loop": false,
+   "vol": -2
+  },
+  "run_won": {
+   "set": "night",
+   "v": [
+    [
+     97.15,
+     5.0
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "new_run": {
+   "set": "night",
+   "v": [
+    [
+     102.4,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "die_small": {
+   "set": "night",
+   "v": [
+    [
+     103.85,
+     0.4
+    ],
+    [
+     104.5,
+     0.4
+    ],
+    [
+     105.15,
+     0.4
+    ],
+    [
+     105.8,
+     0.4
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "die_pack": {
+   "set": "night",
+   "v": [
+    [
+     106.45,
+     0.9
+    ],
+    [
+     107.6,
+     0.9
+    ],
+    [
+     108.75,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "die_big": {
+   "set": "night",
+   "v": [
+    [
+     109.9,
+     1.7
+    ],
+    [
+     111.85,
+     1.7
+    ]
+   ],
+   "loop": false,
+   "vol": -5
+  },
+  "burn_catch": {
+   "set": "night",
+   "v": [
+    [
+     113.8,
+     0.6
+    ],
+    [
+     114.65,
+     0.6
+    ],
+    [
+     115.5,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "burn_die": {
+   "set": "night",
+   "v": [
+    [
+     116.35,
+     0.7
+    ],
+    [
+     117.3,
+     0.7
+    ],
+    [
+     118.25,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "lp_grass_fire": {
+   "set": "night",
+   "v": [
+    [
+     119.2,
+     5.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "lp_embers": {
+   "set": "night",
+   "v": [
+    [
+     124.45,
+     5.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "trophy_fang": {
+   "set": "night",
+   "v": [
+    [
+     129.7,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "cast_take": {
+   "set": "night",
+   "v": [
+    [
+     130.25,
+     0.55
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "lp_gather_fire": {
+   "set": "night",
+   "v": [
+    [
+     131.05,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "cast_fail": {
+   "set": "night",
+   "v": [
+    [
+     134.3,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "fire_launch": {
+   "set": "night",
+   "v": [
+    [
+     135.05,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "lp_fire_fly": {
+   "set": "night",
+   "v": [
+    [
+     136.2,
+     2.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "fire_boom": {
+   "set": "night",
+   "v": [
+    [
+     138.45,
+     2.0
+    ],
+    [
+     140.7,
+     2.0
+    ],
+    [
+     142.95,
+     2.0
+    ]
+   ],
+   "loop": false,
+   "vol": -2
+  },
+  "wave_boom": {
+   "set": "night",
+   "v": [
+    [
+     145.2,
+     2.4
+    ]
+   ],
+   "loop": false,
+   "vol": -3
+  },
+  "rain_boom": {
+   "set": "night",
+   "v": [
+    [
+     147.85,
+     2.8
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "whirl": {
+   "set": "night",
+   "v": [
+    [
+     150.9,
+     2.2
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "lp_gather_earth": {
+   "set": "night",
+   "v": [
+    [
+     153.35,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "pierce_launch": {
+   "set": "night",
+   "v": [
+    [
+     156.6,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "pierce_hit": {
+   "set": "night",
+   "v": [
+    [
+     157.65,
+     0.35
+    ],
+    [
+     158.25,
+     0.35
+    ],
+    [
+     158.85,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "pierce_end": {
+   "set": "night",
+   "v": [
+    [
+     159.45,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "hail": {
+   "set": "night",
+   "v": [
+    [
+     160.4,
+     1.6
+    ],
+    [
+     162.25,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "ether_empty": {
+   "set": "night",
+   "v": [
+    [
+     164.1,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "bolt": {
+   "set": "night",
+   "v": [
+    [
+     165.05,
+     0.8
+    ],
+    [
+     166.1,
+     0.8
+    ],
+    [
+     167.15,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "bolt_hit": {
+   "set": "night",
+   "v": [
+    [
+     168.2,
+     0.3
+    ],
+    [
+     168.75,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "hut_hit": {
+   "set": "night",
+   "v": [
+    [
+     169.3,
+     0.35
+    ],
+    [
+     169.9,
+     0.35
+    ],
+    [
+     170.5,
+     0.35
+    ],
+    [
+     171.1,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "squad_charge": {
+   "set": "night",
+   "v": [
+    [
+     171.7,
+     1.0
+    ],
+    [
+     172.95,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "spear_hit": {
+   "set": "night",
+   "v": [
+    [
+     174.2,
+     0.4
+    ],
+    [
+     174.85,
+     0.4
+    ],
+    [
+     175.5,
+     0.4
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "spear_big": {
+   "set": "night",
+   "v": [
+    [
+     176.15,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "lp_shield_wall": {
+   "set": "night",
+   "v": [
+    [
+     177.1,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -13
+  },
+  "volley": {
+   "set": "night",
+   "v": [
+    [
+     181.35,
+     1.2
+    ],
+    [
+     182.8,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "tower_fire": {
+   "set": "night",
+   "v": [
+    [
+     184.25,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "tower_earth": {
+   "set": "night",
+   "v": [
+    [
+     185.7,
+     1.0
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "frost_pulse": {
+   "set": "night",
+   "v": [
+    [
+     186.95,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "gust": {
+   "set": "night",
+   "v": [
+    [
+     188.4,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "lp_infirmary": {
+   "set": "night",
+   "v": [
+    [
+     189.85,
+     5.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "camp_horn": {
+   "set": "night",
+   "v": [
+    [
+     195.1,
+     2.5
+    ]
+   ],
+   "loop": false,
+   "vol": -6
+  },
+  "tar_ignite": {
+   "set": "night",
+   "v": [
+    [
+     197.85,
+     2.0
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "lp_tar_fire": {
+   "set": "night",
+   "v": [
+    [
+     200.1,
+     4.0
+    ]
+   ],
+   "loop": true,
+   "vol": -10
+  },
+  "mg_start": {
+   "set": "mg",
+   "v": [
+    [
+     0.25,
+     0.8
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "mg_end": {
+   "set": "mg",
+   "v": [
+    [
+     1.3,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "beat_hit": {
+   "set": "mg",
+   "v": [
+    [
+     2.75,
+     0.35
+    ],
+    [
+     3.35,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "beat_miss": {
+   "set": "mg",
+   "v": [
+    [
+     3.95,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "beat_circle": {
+   "set": "mg",
+   "v": [
+    [
+     4.55,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -7
+  },
+  "lp_beat_run": {
+   "set": "mg",
+   "v": [
+    [
+     5.7,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_fill_pour": {
+   "set": "mg",
+   "v": [
+    [
+     8.95,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "fill_hit": {
+   "set": "mg",
+   "v": [
+    [
+     12.2,
+     0.7
+    ],
+    [
+     13.15,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "fill_short": {
+   "set": "mg",
+   "v": [
+    [
+     14.1,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "fill_over": {
+   "set": "mg",
+   "v": [
+    [
+     14.95,
+     0.9
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "strain_push": {
+   "set": "mg",
+   "v": [
+    [
+     16.1,
+     0.45
+    ],
+    [
+     16.8,
+     0.45
+    ],
+    [
+     17.5,
+     0.45
+    ]
+   ],
+   "loop": false,
+   "vol": -9
+  },
+  "lp_strain": {
+   "set": "mg",
+   "v": [
+    [
+     18.2,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -13
+  },
+  "strain_warn": {
+   "set": "mg",
+   "v": [
+    [
+     21.45,
+     0.6
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "strain_rip": {
+   "set": "mg",
+   "v": [
+    [
+     22.3,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -4
+  },
+  "lp_vein_flow": {
+   "set": "mg",
+   "v": [
+    [
+     24.15,
+     3.0
+    ]
+   ],
+   "loop": true,
+   "vol": -13
+  },
+  "lp_vein_out": {
+   "set": "mg",
+   "v": [
+    [
+     27.4,
+     2.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "vein_fork": {
+   "set": "mg",
+   "v": [
+    [
+     29.65,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -11
+  },
+  "lp_mg_hall": {
+   "set": "mg",
+   "v": [
+    [
+     30.4,
+     16.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "lp_mg_pad": {
+   "set": "mg",
+   "v": [
+    [
+     46.65,
+     24.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_house": {
+   "set": "town",
+   "v": [
+    [
+     0.25,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "lp_market": {
+   "set": "town",
+   "v": [
+    [
+     8.5,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "lp_bank": {
+   "set": "town",
+   "v": [
+    [
+     16.75,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "lp_tavern": {
+   "set": "town",
+   "v": [
+    [
+     25.0,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "lp_bakery": {
+   "set": "town",
+   "v": [
+    [
+     33.25,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_smithy": {
+   "set": "town",
+   "v": [
+    [
+     41.5,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -13
+  },
+  "lp_drill": {
+   "set": "town",
+   "v": [
+    [
+     49.75,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "lp_store": {
+   "set": "town",
+   "v": [
+    [
+     58.0,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "lp_barracks": {
+   "set": "town",
+   "v": [
+    [
+     66.25,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_archer": {
+   "set": "town",
+   "v": [
+    [
+     74.5,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "lp_trophy": {
+   "set": "town",
+   "v": [
+    [
+     82.75,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "lp_outpost": {
+   "set": "town",
+   "v": [
+    [
+     91.0,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -17
+  },
+  "bird_call": {
+   "set": "weather",
+   "v": [
+    [
+     0.25,
+     2.2
+    ],
+    [
+     2.7,
+     2.2
+    ],
+    [
+     5.15,
+     2.2
+    ],
+    [
+     7.6,
+     2.2
+    ],
+    [
+     10.05,
+     2.2
+    ],
+    [
+     12.5,
+     2.2
+    ]
+   ],
+   "loop": false,
+   "vol": -16
+  },
+  "lp_birds_dawn": {
+   "set": "weather",
+   "v": [
+    [
+     14.95,
+     12.0
+    ]
+   ],
+   "loop": true,
+   "vol": -20
+  },
+  "lp_rain_light": {
+   "set": "weather",
+   "v": [
+    [
+     27.2,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "lp_rain_heavy": {
+   "set": "weather",
+   "v": [
+    [
+     35.45,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -12
+  },
+  "lp_rain_roof": {
+   "set": "weather",
+   "v": [
+    [
+     43.7,
+     6.0
+    ]
+   ],
+   "loop": true,
+   "vol": -15
+  },
+  "thunder_near": {
+   "set": "weather",
+   "v": [
+    [
+     49.95,
+     3.5
+    ],
+    [
+     53.7,
+     3.5
+    ]
+   ],
+   "loop": false,
+   "vol": -3
+  },
+  "thunder_far": {
+   "set": "weather",
+   "v": [
+    [
+     57.45,
+     5.0
+    ],
+    [
+     62.7,
+     5.0
+    ],
+    [
+     67.95,
+     5.0
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "lp_storm_wind": {
+   "set": "weather",
+   "v": [
+    [
+     73.2,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -14
+  },
+  "snow_place": {
+   "set": "winter",
+   "v": [
+    [
+     0.25,
+     0.7
+    ],
+    [
+     1.2,
+     0.7
+    ],
+    [
+     2.15,
+     0.7
+    ]
+   ],
+   "loop": false,
+   "vol": -8
+  },
+  "snow_wall_put": {
+   "set": "winter",
+   "v": [
+    [
+     3.1,
+     0.35
+    ],
+    [
+     3.7,
+     0.35
+    ],
+    [
+     4.3,
+     0.35
+    ],
+    [
+     4.9,
+     0.35
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "snow_erase": {
+   "set": "winter",
+   "v": [
+    [
+     5.5,
+     0.5
+    ],
+    [
+     6.25,
+     0.5
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "snow_step": {
+   "set": "winter",
+   "v": [
+    [
+     7.0,
+     0.3
+    ],
+    [
+     7.55,
+     0.3
+    ],
+    [
+     8.1,
+     0.3
+    ],
+    [
+     8.65,
+     0.3
+    ],
+    [
+     9.2,
+     0.3
+    ],
+    [
+     9.75,
+     0.3
+    ]
+   ],
+   "loop": false,
+   "vol": -14
+  },
+  "lp_winter_wind": {
+   "set": "winter",
+   "v": [
+    [
+     10.3,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -16
+  },
+  "lp_blizzard": {
+   "set": "winter",
+   "v": [
+    [
+     20.55,
+     8.0
+    ]
+   ],
+   "loop": true,
+   "vol": -11
+  },
+  "wind_gust": {
+   "set": "winter",
+   "v": [
+    [
+     28.8,
+     2.6
+    ],
+    [
+     31.65,
+     2.6
+    ],
+    [
+     34.5,
+     2.6
+    ]
+   ],
+   "loop": false,
+   "vol": -10
+  },
+  "lp_winter_night": {
+   "set": "winter",
+   "v": [
+    [
+     37.35,
+     10.0
+    ]
+   ],
+   "loop": true,
+   "vol": -18
+  },
+  "frost_crack": {
+   "set": "winter",
+   "v": [
+    [
+     47.6,
+     1.2
+    ],
+    [
+     49.05,
+     1.2
+    ],
+    [
+     50.5,
+     1.2
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  },
+  "snow_slide": {
+   "set": "winter",
+   "v": [
+    [
+     51.95,
+     1.6
+    ],
+    [
+     53.8,
+     1.6
+    ]
+   ],
+   "loop": false,
+   "vol": -13
+  },
+  "ice_step": {
+   "set": "winter",
+   "v": [
+    [
+     55.65,
+     0.4
+    ],
+    [
+     56.3,
+     0.4
+    ],
+    [
+     56.95,
+     0.4
+    ]
+   ],
+   "loop": false,
+   "vol": -12
+  }
+ },
+ "music": {
+  "m_morning": {
+   "file": "../music/m_morning.mp3?v=cfdebc7a",
+   "loop": true,
+   "vol": -14,
+   "dur": 58.182,
+   "layer": false,
+   "kb": 796
+  },
+  "m_day": {
+   "file": "../music/m_day.mp3?v=a21855a1",
+   "loop": true,
+   "vol": -14,
+   "dur": 58.182,
+   "layer": false,
+   "kb": 796
+  },
+  "m_evening": {
+   "file": "../music/m_evening.mp3?v=28b983e2",
+   "loop": true,
+   "vol": -14,
+   "dur": 58.182,
+   "layer": false,
+   "kb": 796
+  },
+  "m_night_base": {
+   "file": "../music/m_night_base.mp3?v=65aa73e7",
+   "loop": true,
+   "vol": -10,
+   "dur": 45.714,
+   "layer": false,
+   "kb": 626
+  },
+  "m_night_horde": {
+   "file": "m_night_horde.mp3?v=c4b03498",
+   "loop": true,
+   "vol": -12,
+   "dur": 45.714,
+   "layer": true,
+   "kb": 447
+  },
+  "m_night_siege": {
+   "file": "m_night_siege.mp3?v=ba9733a1",
+   "loop": true,
+   "vol": -12,
+   "dur": 45.714,
+   "layer": true,
+   "kb": 447
+  },
+  "m_night_final": {
+   "file": "m_night_final.mp3?v=58c80276",
+   "loop": true,
+   "vol": -12,
+   "dur": 45.714,
+   "layer": true,
+   "kb": 447
+  },
+  "m_danger": {
+   "file": "m_danger.mp3?v=f1f6f862",
+   "loop": true,
+   "vol": -12,
+   "dur": 45.714,
+   "layer": true,
+   "kb": 447
+  },
+  "m_last_night": {
+   "file": "../music/m_last_night.mp3?v=2426ffaa",
+   "loop": true,
+   "vol": -10,
+   "dur": 45.714,
+   "layer": false,
+   "kb": 626
+  },
+  "m_to_battle": {
+   "file": "../music/m_to_battle.mp3?v=da7c8412",
+   "loop": false,
+   "vol": -8,
+   "dur": 5.5,
+   "layer": false,
+   "kb": 77
+  },
+  "m_night_won": {
+   "file": "../music/m_night_won.mp3?v=4b0e375e",
+   "loop": false,
+   "vol": -10,
+   "dur": 10.0,
+   "layer": false,
+   "kb": 139
+  },
+  "m_night_lost": {
+   "file": "../music/m_night_lost.mp3?v=67a1cfc1",
+   "loop": false,
+   "vol": -10,
+   "dur": 10.0,
+   "layer": false,
+   "kb": 139
+  },
+  "m_run_won": {
+   "file": "../music/m_run_won.mp3?v=ab21a7ac",
+   "loop": false,
+   "vol": -10,
+   "dur": 18.0,
+   "layer": false,
+   "kb": 250
+  }
+ }
+}

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мини-игра — Эхо круга</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#7fd4ff;--faint:#2f5f7a;--brass:#c9a464;--ok:#8ef0a8;--bad:#ff8080;--half:#ffd27a}
+*{box-sizing:border-box}
+body{margin:0;background:#070a14;color:#a9bfe0;font-family:"Alegreya Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:10px}
+nav{display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+nav a{color:#8aa3c9;text-decoration:none;padding:3px 8px;border:1px solid #1d3a66;border-radius:999px}
+nav a.on{color:#ffe2a0;border-color:var(--brass)}
+h1{font:400 26px Forum,Georgia,serif;color:#e8f1ff;margin:0}
+.where{font-size:12.5px;color:#8aa3c9;margin-top:-6px}
+p.lead{margin:0;font-size:14px;line-height:1.35}
+.lv{display:flex;gap:6px}
+.lv button{flex:1;padding:8px 0;font:600 13px "JetBrains Mono",monospace;color:#cfe3ff;background:#0e1c3a;border:1px solid #2c4f86;border-radius:10px;cursor:pointer}
+.lv button.on{border-color:var(--brass);color:#ffe2a0;background:#1c3463}
+.lv button small{display:block;font:400 10px "Alegreya Sans",sans-serif;color:#8aa3c9}
+label.hint{display:flex;gap:8px;align-items:center;font-size:13.5px}
+select{background:#0e1c3a;color:#cfe3ff;border:1px solid #2c4f86;border-radius:8px;padding:3px 6px;font:inherit}
+
+.board{position:relative;border:1px solid #23457e;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#13285a,#070d1e 75%);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
+.cap{font:500 12.5px "JetBrains Mono",monospace;color:#8fb0dd;min-height:17px;text-align:center}
+svg.ring{width:100%;max-width:400px;height:auto;touch-action:manipulation;overflow:visible}
+.mg-node{cursor:pointer}
+.mg-node circle.n{fill:#070c18;stroke:var(--faint);stroke-width:2.4;transition:stroke .15s,fill .15s}
+.mg-node.empty circle.n{stroke-dasharray:4 4}
+.mg-node.lit circle.n{stroke:var(--c,var(--blue));fill:#10264a}
+.mg-node.mark circle.n{stroke:var(--half);fill:#2a2108}
+.mg-node.ok circle.n{stroke:var(--ok);fill:#0f2a1c}.mg-node.bad circle.n{stroke:var(--bad);fill:#2a1012}
+.mg-node.dim{opacity:.35}
+.mg-node text,.lbl{font:500 9px "JetBrains Mono",monospace;fill:#9fb9de;pointer-events:none}
+.plain .gl g[stroke]{stroke:var(--blue)}
+.plain .gl [fill]:not([fill="none"]){fill:var(--blue)}
+.row{display:flex;gap:8px;width:100%}
+.btn{flex:1;padding:11px;font:600 15px "Alegreya Sans",sans-serif;color:#ffe2a0;background:linear-gradient(180deg,#1c3463,#0d1c3d);border:1.5px solid var(--brass);border-radius:12px;cursor:pointer;letter-spacing:.04em}
+.btn:hover:not(:disabled),.btn:hover:not([disabled]){background:linear-gradient(180deg,#2b4c8a,#142954);border-color:#ffd27a;color:#fff4d4;box-shadow:0 0 12px rgba(255,210,122,.25)}
+.btn:active:not(:disabled),.btn:active:not([disabled]){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:#cfe3ff;border-color:#2c4f86}
+.btn.ghost:hover:not(:disabled),.btn.ghost:hover:not([disabled]){background:#1c346344;border-color:#4a77bf;color:#e8f1ff}
+.res{font-size:15px;text-align:center;color:#e8f1ff;line-height:1.4}
+.res b{color:var(--half)}
+.res small{display:block;color:#8aa3c9;font-size:12.5px}
+.progress{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.progress i{width:10px;height:10px;border-radius:50%;background:#1a2a4a;border:1px solid #2c4f86}
+.progress i.ok{background:var(--ok)}.progress i.half{background:var(--half)}.progress i.bad{background:var(--bad)}.progress i.now{border-color:var(--brass);box-shadow:0 0 6px var(--brass)}
+.streak{display:flex;justify-content:center;align-items:baseline;gap:10px;font:500 12px "JetBrains Mono",monospace;color:#8aa3c9}
+.streak:empty{display:none}
+.streak b{color:#e8f1ff;font-weight:600}.streak .m{color:var(--brass)}.streak .m.hot{color:var(--half);text-shadow:0 0 8px #ffd27a88}
+.streak .xp{color:var(--ok)}
+.streak .pop{display:inline-block;animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes spray{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.drop{animation:spray 1.1s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.drop{animation:none}}
+
+
+.timer{width:100%;display:flex;align-items:center;gap:8px;font:500 12.5px "JetBrains Mono",monospace;color:#cfe3ff}
+.timer .bar{flex:1;height:8px;border-radius:4px;background:#1a2a4a;overflow:hidden;display:flex}
+.timer .bar i{display:block;height:100%}
+#tleft{background:linear-gradient(90deg,#4fa8e0,#7fd4ff)}
+#tlost{background:#ff6b6b;transition:width .25s}
+.lost{color:#ff8080}
+.mg-node.flash circle.n{stroke:#bfeaff;fill:#1d4a80;filter:drop-shadow(0 0 8px #7fd4ff)}
+.mg-node.bad circle.n{stroke:var(--bad);fill:#3a1014}
+.mg-node .ord{font:600 10px "JetBrains Mono",monospace;fill:#ff9a9a}
+.pen{font:700 15px "JetBrains Mono",monospace;fill:#ff6b6b;text-anchor:middle;pointer-events:none;transform-box:fill-box;animation:rise .9s ease-out forwards}
+.pen.plus{fill:var(--ok);font-size:18px}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+/* 2.5D: читальный зал библиотеки, круг над столом (src/lib/echo3d.js); без WebGL — прежний SVG */
+.echo-stage{position:relative;width:100%}
+.echo-stage.on3d{width:calc(100% + 20px);margin:0 -10px;aspect-ratio:360/310;min-height:280px;overflow:hidden;border-block:1px solid #4a3a26;background:#0c0906;touch-action:none;cursor:pointer}
+.echo-stage.on3d canvas.echo3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.echo-stage.on3d svg.ring{display:none}
+
+</style></head><body><main>
+<nav><a href="Мини-игра — Эхо круга.html" class="on">Эхо круга</a><a href="Мини-игра — Утечка.html" class="">Утечка</a><a href="Мини-игра — Проведи поток.html" class="">Проведи поток</a><a href="Мини-игра — Что выйдет.html" class="">Что выйдет?</a><a href="Мини-игра — Сбор на такт.html" class="">Сбор на такт</a><a href="Мини-игра — Наполни узел.html" class="">Наполни узел</a><a href="Мини-игра — На износ.html" class="">На износ</a><a href="Мини-игра — Ведение потока.html" class="">Ведение потока</a></nav>
+<h1>Эхо круга</h1>
+<div class="where">память · библиотека (предложено)</div>
+<p class="lead">Узлы круга вспыхивают по очереди. Повторите порядок, пока не кончилось время: верное нажатие открывает знак узла, промах отнимает время. Прошли раунд — к таймеру прибавка и сразу следующий: каждый раунд сверх первого — +10% опыта, до +100%.</p>
+<div class="lv" id="lv"></div>
+<div class="board plain" id="board">
+  <div class="timer"><div class="bar"><i id="tleft"></i><i id="tlost"></i></div><span id="tnum"></span></div>
+  <div class="cap" id="cap"></div>
+  <div class="echo-stage" id="stage" aria-label="Библиотека: узлы вспыхивают — повторите порядок"><svg class="ring" id="ring" viewBox="0 -6 360 252"></svg></div>
+  <div class="res" id="res"></div>
+  <div class="row"><button class="btn start" id="go">Начать</button><button class="btn ghost" id="stop" hidden>Закончить</button></div>
+</div>
+</main>
+<script src="minigames-data.js"></script>
+<script>
+const DATA = window.MG_DATA;   // узлы, круги, утечки — prototypes/minigames-data.js, один на все игры
+let level = 0;
+const $ = id => document.getElementById(id);
+function levelBar(onPick) {
+  LEVELS.forEach((L, i) => { const b = document.createElement("button"); b.innerHTML = `${L.id}<small>${L.sub}</small>`;
+    b.onclick = () => { level = i; paint(); onPick(); }; $("lv").appendChild(b); });
+  const paint = () => [...$("lv").children].forEach((b, i) => b.classList.toggle("on", i === level));
+  paint();
+}
+const MG_BASE = [10, 14, 18, 22, 26], MG_Q_MAX = 3, ECHO_Q = 6, OUT_Q = 4, BEAT_Q = 8, TRAIN_VEIN_S = 2;
+const FUEL = { units: 12, ml: 0.25, ripHp: 20 };   // тренировка: в игре — этер спутника (сколько «кругов») и сеть за безупречный круг
+const XP = (q, endless) => Math.round(MG_BASE[level] * Math.max(0, endless ? q || 0 : Math.min(MG_Q_MAX, q || 0)));   // опыт — как в игре
+/* в игре — засчитать итог; страница, открытая окном в заставе (prototypes/Застава — воксели.html, 03.12.2026), отдаёт итог ей */
+const DONE = q => { try { if (window.parent !== window) window.parent.postMessage({ zastavaMg: true, q }, location.origin); } catch (e) {} };
+let onDestroy = null;
+const NS = "http://www.w3.org/2000/svg";
+const LEVELS = [
+  { id: "I", n: [3], sub: "3 узла" }, { id: "II", n: [5], sub: "5 узлов" }, { id: "III", n: [7], sub: "7 узлов" },
+  { id: "IV", n: [3, 3], sub: "2 × 3" }, { id: "V", n: [7, 7], sub: "2 × 7" }
+];
+const rint = n => Math.floor(Math.random() * n);
+const pickR = a => a[rint(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fmtE = x => Math.round(x).toLocaleString("ru-RU");
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+/* Круги: один — по центру, два (переупаковка) — рядом, связаны нитями. */
+function layout(ns) {
+  const circles = ns.length === 1 ? [{ cx: 180, cy: 120, r: 92 }] : [{ cx: 92, cy: 120, r: 70 }, { cx: 268, cy: 120, r: 70 }];
+  const nodes = [];
+  ns.forEach((n, c) => { const C = circles[c]; C.n = n; for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / n; nodes.push({ c, k, a, x: C.cx + C.r * Math.cos(a), y: C.cy + C.r * Math.sin(a) }); } });
+  return { circles, nodes };
+}
+function frame(svg, circles, nodes, { chords = true, core = true } = {}) {
+  circles.forEach((C, c) => {
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 14, fill: "#070c18", "fill-opacity": .5, stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 8, fill: "none", stroke: "#2f5f7a", "stroke-width": 1, "stroke-dasharray": "4 6" }, svg);
+    const own = nodes.filter(n => n.c === c);
+    if (chords) own.forEach((a, i) => own.slice(i + 1).forEach(b => el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#1d3446", "stroke-width": 1 }, svg)));
+    if (core) el("circle", { cx: C.cx, cy: C.cy, r: 16, fill: "#070c18", stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+  });
+  if (circles.length === 2) for (let k = 0; k < 3; k++) el("line", { x1: circles[0].cx + circles[0].r + 14, y1: 100 + k * 20, x2: circles[1].cx - circles[1].r - 14, y2: 110 + k * 10, stroke: "#7fd4ff", "stroke-width": 1.4, "stroke-dasharray": "4 4", opacity: .6 }, svg);
+}
+/* Знак узла — разметка мастерской (src/lib/ui.js → glyphSVG). */
+function glyph(parent, key, x, y, s) {
+  const g = el("g", { class: "gl", transform: `translate(${x - s / 2},${y - s / 2})` }, parent);
+  if (key && DATA.nodes[key]) g.innerHTML = DATA.nodes[key].svg.replace("<svg ", `<svg width="${s}" height="${s}" `);
+  return g;
+}
+const glyphHTML = (key, cls = "") => key && DATA.nodes[key] ? `<span class="gl ${cls}">${DATA.nodes[key].svg}</span>` : "";
+const plural = (n, one, few, many) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; };
+const verdict = acc => acc >= 0.99 ? "Безупречно" : acc >= 0.7 ? "Хорошо" : acc >= 0.4 ? "Неплохо" : "Не вышло";
+/* Бесконечный режим (решено 06.10.2026): задача за задачей, пока не «Закончить». Задача на 70% и выше — серия растёт,
+   множитель ×1, ×1,1 … ×2; ниже — серия с нуля. Опыт — Σ точность × множитель, без потолка (как runQ в game/minigames.js). */
+const RUN = { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat: "", t: 0 };
+const runMult = st => Math.min(2, 1 + 0.1 * (Math.max(1, st) - 1));
+const fmtMul = m => "×" + String(Math.round(m * 10) / 10).replace(".", ",");
+function runBar(pop) {
+  const el = $("run"); if (!el) return;
+  const next = runMult(RUN.streak + 1);
+  el.innerHTML = `<span>серия <b>${RUN.streak}</b></span><span class="m${next >= 2 ? " hot" : ""}${pop ? " pop" : ""}">${fmtMul(next)}</span>` +
+    `<span class="xp">опыт +${XP(RUN.q, true)}</span>`;
+}
+function runStart(stat, words = ["Задач", "удачных"]) {
+  Object.assign(RUN, { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat, words });
+  const b = $("stop"); if (b) { b.hidden = false; b.onclick = runStop; }
+  runBar(false);
+}
+/* Задача решена (acc 0…1): в копилку, серия, и через ms — следующая (next). */
+function ROUND(acc, next, ms = 2400) {
+  if (RUN.over) return;
+  const ok = acc >= 0.7;
+  RUN.n++; RUN.streak = ok ? RUN.streak + 1 : 0; RUN.best = Math.max(RUN.best, RUN.streak); if (ok) RUN.good++;
+  RUN.q += acc * (ok ? runMult(RUN.streak) : 1);
+  runBar(ok);
+  clearTimeout(RUN.t); RUN.t = setTimeout(() => { if (!RUN.over) next(); }, ms);
+}
+function runStop() {
+  if (RUN.over) return; RUN.over = true; clearTimeout(RUN.t);
+  const b = $("stop"); if (b) b.hidden = true;
+  if (RUN.n) DONE(RUN.q);                     // ни одной задачи — не засчитывается (и час не тратится)
+  $("res").innerHTML = RUN.n ? `${RUN.words[0]}: ${RUN.n}, ${RUN.words[1]} ${RUN.good} · лучшая серия ${RUN.best} (${fmtMul(runMult(RUN.best))})<br>${RUN.stat} <b>+${XP(RUN.q, true)}</b> опыта`
+                             : "Ни одной задачи — опыта нет";
+  if (RUN.onStop) RUN.onStop();
+}
+
+
+/* ПРЕДЛОЖЕНО: вспышка узла (мс); время на первый раунд — 2 с запаса и по узлу; штраф за промах. */
+const TUNE = [{ flash: 650, per: 1.2 }, { flash: 600, per: 1.1 }, { flash: 550, per: 1.0 }, { flash: 550, per: 1.0 }, { flash: 450, per: 0.9 }];
+const RESERVE = 2, PENALTY = 2;
+/* Многораундовый проход (решено 05.10.2026): таймер общий на все раунды. Раунд без ошибок по порядку пройден —
+   к таймеру прибавка по уровню сложности: I — +1 с, II — +1,5 с, остальные — +2 с, но не меньше 0,3 с на узел
+   (столько на нажатие тратит только очень быстрый игрок: он идёт в ноль, остальные теряют) — и сразу следующий раунд.
+   Пока узлы вспыхивают, таймер стоит. Опыт — за каждый удачный раунд: базовый опыт раунда × множитель;
+   множитель растёт на 0,1 с каждым раундом (первый ×1, второй ×1,1 …) до ×2. Опыт раундов складывается. */
+const BONUS_BASE = [1, 1.5, 2, 2, 2], BONUS_PER_NODE = 0.3;
+const BONUS_T = () => Math.round(Math.max(BONUS_BASE[level], BONUS_PER_NODE * E.nodes.length) * 10) / 10;
+const MULT_STEP = 0.1, MULT_MAX = 2;
+const multOf = r => Math.min(MULT_MAX, 1 + MULT_STEP * (r - 1));
+const fmtM = m => "×" + String(Math.round(m * 10) / 10).replace(".", ",");
+let E = null, raf = 0, run = 0, echo3d = null;
+/* 2.5D-библиотека (если есть WebGL и createEcho3D): нажатия ловит сцена — pick по точке экрана */
+if (typeof createEcho3D === "function") {
+  try { echo3d = createEcho3D($("stage"), { glyphSVG: key => (key && DATA.nodes[key] && DATA.nodes[key].svg) || "" }); } catch (e) { echo3d = null; }
+}
+if (echo3d) {
+  $("stage").classList.add("on3d");
+  $("stage").addEventListener("pointerdown", e => { const i = echo3d.pick(e.clientX, e.clientY); if (i >= 0) { e.preventDefault(); tap(i); } });
+  onDestroy = () => { if (echo3d) echo3d.dispose(); echo3d = null; };
+}
+const sec = x => x.toFixed(1).replace(".", ",") + " с";
+function setup() {
+  cancelAnimationFrame(raf); run++;
+  const { circles, nodes } = layout(LEVELS[level].n), t = TUNE[level];
+  const keys = shuffle(Object.keys(DATA.nodes)).slice(0, nodes.length);   // каждому узлу — свой знак из библиотеки
+  const total = RESERVE + t.per * nodes.length;
+  E = { circles, nodes, keys, seq: [], step: 0, stage: "idle", total, left: total, lost: 0, lostRound: 0, misses: 0, missRound: 0,
+        round: 1, q: 0, xp: 0, won: 0, last: 0 };
+  const svg = $("ring"); svg.innerHTML = ""; frame(svg, circles, nodes);
+  const R = nodes.length > 7 ? 13 : nodes.length > 5 ? 15 : 19;
+  nodes.forEach((n, i) => { n.g = el("g", { class: "mg-node" }, svg); el("circle", { class: "n", cx: n.x, cy: n.y, r: R }, n.g); n.R = R;
+    n.g.addEventListener("pointerdown", e => { e.preventDefault(); tap(i); }); });
+  if (echo3d) echo3d.setup({ circles, nodes, keys });
+  $("res").innerHTML = ""; $("cap").textContent = "нажмите «Начать» и смотрите на круг"; $("go").textContent = "Начать"; $("go").disabled = false;
+  timer();
+}
+/* Шкала: синее — сколько осталось, красное — сколько потеряно промахами в этом раунде; в цифрах — потери за весь проход. */
+function timer() {
+  const scale = Math.max(E.total, E.left + E.lostRound);
+  $("tleft").style.width = Math.max(0, E.left) / scale * 100 + "%";
+  $("tlost").style.width = E.lostRound / scale * 100 + "%";
+  $("tnum").innerHTML = sec(Math.max(0, E.left)) + (E.lost ? ` <span class="lost">−${sec(E.lost)}</span>` : "");
+}
+const bonusText = () => ` · ${fmtM(multOf(E.round))}` + (E.xp ? ` · опыт ${E.xp}` : "");
+function capRecall() { $("cap").textContent = `раунд ${E.round} · ${E.step} из ${E.seq.length}${bonusText()}`; }
+async function showRound() {
+  const me = run, t = TUNE[level];
+  E.stage = "show"; E.step = 0; E.lostRound = 0; E.missRound = 0; timer();
+  E.nodes.forEach(n => { n.g.classList.remove("lit"); n.g.querySelectorAll(".gl").forEach(g => g.remove()); });
+  if (echo3d) echo3d.reset();
+  E.seq = shuffle(E.nodes.map((_, i) => i));
+  $("cap").textContent = `раунд ${E.round} · смотрите…${bonusText()}`;
+  await wait(E.round === 1 ? 500 : 650);
+  for (const i of E.seq) { if (me !== run) return;
+    E.nodes[i].g.classList.add("flash"); if (echo3d) echo3d.flash(i, true); await wait(t.flash);
+    E.nodes[i].g.classList.remove("flash"); if (echo3d && me === run) echo3d.flash(i, false); await wait(180); }
+  if (me !== run) return;
+  E.stage = "recall"; E.last = 0; capRecall();
+  raf = requestAnimationFrame(loop);
+}
+function start() { setup(); $("go").textContent = "Заново"; $("stop").hidden = false; showRound(); }
+$("stop").onclick = () => { if (E && E.stage !== "done") finish(); };
+function loop(now) {
+  if (E.stage !== "recall") return;
+  const dt = E.last ? (now - E.last) / 1000 : 0; E.last = now;
+  E.left -= dt; timer();
+  if (E.left <= 0) return finish();
+  raf = requestAnimationFrame(loop);
+}
+function float(text, cls, x, y, i = -1) { if (echo3d) return echo3d.float(text, cls === "plus" ? "plus" : "bad", i); const t = el("text", { class: "pen " + cls, x, y }, $("ring")); t.textContent = text; setTimeout(() => t.remove(), 950); }
+function tap(i) {
+  if (!E || E.stage !== "recall") return;
+  const n = E.nodes[i];
+  if (E.seq.slice(0, E.step).includes(i)) return;            // уже открыт — не считается
+  if (i === E.seq[E.step]) {
+    E.step++; n.g.classList.add("lit"); glyph(n.g, E.keys[i], n.x, n.y, n.R * 1.5); if (echo3d) echo3d.open(i); capRecall();
+    if (E.step >= E.seq.length) roundDone();
+    return;
+  }
+  // промах: штраф временем, красным — сколько потеряно
+  const loss = Math.min(PENALTY, Math.max(0, E.left));
+  E.misses++; E.missRound++; E.left -= PENALTY; E.lost += loss; E.lostRound += loss; timer();
+  n.g.classList.add("bad"); setTimeout(() => n.g.classList.remove("bad"), 350); if (echo3d) echo3d.bad(i);
+  float(`−${PENALTY} с`, "", n.x, n.y - n.R - 6, i);
+  if (E.left <= 0) finish();
+}
+/* Базовый опыт раунда — от точности: оставшееся время (не больше начального), каждый промах в раунде −15% (ПРЕДЛОЖЕНО). */
+function roundDone() {
+  cancelAnimationFrame(raf);
+  const acc = (0.6 + 0.4 * Math.min(1, Math.max(0, E.left) / E.total)) * Math.max(0, 1 - 0.15 * E.missRound);
+  E.q += acc * multOf(E.round) / ECHO_Q; E.won++;   // раунд: база × множитель; ECHO_Q раундов ≈ одна обычная игра
+  const gain = XP(E.q, true) - E.xp; E.xp = XP(E.q, true);
+  const C = E.circles[0], cx = E.circles.length === 2 ? 180 : C.cx, cy = E.circles.length === 2 ? 128 : C.cy + 5;
+  // бесконечно (решено 06.10.2026): множитель держится на ×2, раунды идут, пока не кончится время или «Закончить»
+  const add = BONUS_T();
+  E.left += add; timer();
+  float(`+${String(add).replace(".", ",")} с`, "plus", cx, cy);
+  if (echo3d) echo3d.roundDone();
+  E.round++;
+  showRound();
+}
+function finish() {
+  if (E.stage === "done") return;
+  $("stop").hidden = true;
+  E.stage = "done"; cancelAnimationFrame(raf); E.left = Math.max(0, E.left); timer();
+  const n = E.seq.length;
+  E.seq.forEach((i, s) => { if (s < E.step) return; const v = E.nodes[i];   // показать, какой был порядок
+    const t = el("text", { class: "ord", x: v.x, y: v.y + 4, "text-anchor": "middle" }, v.g); t.textContent = s + 1; });
+  if (echo3d) echo3d.showOrder(E.seq, E.step);
+  const miss = E.misses ? ` · промахов ${E.misses} (<span class="lost">−${sec(E.lost)}</span>)` : "";
+  $("cap").textContent = "";
+  let text, xp;
+  const q = E.won ? E.q : 0.5 * E.step / n / ECHO_Q;   // время вышло в первом раунде — половина за открытые узлы
+  if (E.won || E.step || E.misses) DONE(q);          // закончили, не нажав ни разу, — не засчитывается
+  if (!E.won) { xp = XP(q, true); text = `Время вышло в первом раунде: открыто ${E.step} из ${n}`; }
+  else { xp = E.xp; const top = multOf(E.won);
+    text = `Пройдено раундов: ${E.won} · множитель дошёл до ${fmtM(top)}${top >= MULT_MAX ? " (предел)" : ""}`; }
+  $("res").innerHTML = `${text}${miss}<br>память <b>+${xp}</b> опыта`;
+}
+$("go").onclick = start;
+levelBar(setup); setup();
+
+</script></body></html>

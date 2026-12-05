@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мини-игра — Проведи поток</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#7fd4ff;--faint:#2f5f7a;--brass:#c9a464;--ok:#8ef0a8;--bad:#ff8080;--half:#ffd27a}
+*{box-sizing:border-box}
+body{margin:0;background:#070a14;color:#a9bfe0;font-family:"Alegreya Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:10px}
+nav{display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+nav a{color:#8aa3c9;text-decoration:none;padding:3px 8px;border:1px solid #1d3a66;border-radius:999px}
+nav a.on{color:#ffe2a0;border-color:var(--brass)}
+h1{font:400 26px Forum,Georgia,serif;color:#e8f1ff;margin:0}
+.where{font-size:12.5px;color:#8aa3c9;margin-top:-6px}
+p.lead{margin:0;font-size:14px;line-height:1.35}
+.lv{display:flex;gap:6px}
+.lv button{flex:1;padding:8px 0;font:600 13px "JetBrains Mono",monospace;color:#cfe3ff;background:#0e1c3a;border:1px solid #2c4f86;border-radius:10px;cursor:pointer}
+.lv button.on{border-color:var(--brass);color:#ffe2a0;background:#1c3463}
+.lv button small{display:block;font:400 10px "Alegreya Sans",sans-serif;color:#8aa3c9}
+label.hint{display:flex;gap:8px;align-items:center;font-size:13.5px}
+select{background:#0e1c3a;color:#cfe3ff;border:1px solid #2c4f86;border-radius:8px;padding:3px 6px;font:inherit}
+
+.board{position:relative;border:1px solid #23457e;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#13285a,#070d1e 75%);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
+.cap{font:500 12.5px "JetBrains Mono",monospace;color:#8fb0dd;min-height:17px;text-align:center}
+svg.ring{width:100%;max-width:400px;height:auto;touch-action:manipulation;overflow:visible}
+.mg-node{cursor:pointer}
+.mg-node circle.n{fill:#070c18;stroke:var(--faint);stroke-width:2.4;transition:stroke .15s,fill .15s}
+.mg-node.empty circle.n{stroke-dasharray:4 4}
+.mg-node.lit circle.n{stroke:var(--c,var(--blue));fill:#10264a}
+.mg-node.mark circle.n{stroke:var(--half);fill:#2a2108}
+.mg-node.ok circle.n{stroke:var(--ok);fill:#0f2a1c}.mg-node.bad circle.n{stroke:var(--bad);fill:#2a1012}
+.mg-node.dim{opacity:.35}
+.mg-node text,.lbl{font:500 9px "JetBrains Mono",monospace;fill:#9fb9de;pointer-events:none}
+.plain .gl g[stroke]{stroke:var(--blue)}
+.plain .gl [fill]:not([fill="none"]){fill:var(--blue)}
+.row{display:flex;gap:8px;width:100%}
+.btn{flex:1;padding:11px;font:600 15px "Alegreya Sans",sans-serif;color:#ffe2a0;background:linear-gradient(180deg,#1c3463,#0d1c3d);border:1.5px solid var(--brass);border-radius:12px;cursor:pointer;letter-spacing:.04em}
+.btn:hover:not(:disabled),.btn:hover:not([disabled]){background:linear-gradient(180deg,#2b4c8a,#142954);border-color:#ffd27a;color:#fff4d4;box-shadow:0 0 12px rgba(255,210,122,.25)}
+.btn:active:not(:disabled),.btn:active:not([disabled]){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:#cfe3ff;border-color:#2c4f86}
+.btn.ghost:hover:not(:disabled),.btn.ghost:hover:not([disabled]){background:#1c346344;border-color:#4a77bf;color:#e8f1ff}
+.res{font-size:15px;text-align:center;color:#e8f1ff;line-height:1.4}
+.res b{color:var(--half)}
+.res small{display:block;color:#8aa3c9;font-size:12.5px}
+.progress{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.progress i{width:10px;height:10px;border-radius:50%;background:#1a2a4a;border:1px solid #2c4f86}
+.progress i.ok{background:var(--ok)}.progress i.half{background:var(--half)}.progress i.bad{background:var(--bad)}.progress i.now{border-color:var(--brass);box-shadow:0 0 6px var(--brass)}
+.streak{display:flex;justify-content:center;align-items:baseline;gap:10px;font:500 12px "JetBrains Mono",monospace;color:#8aa3c9}
+.streak:empty{display:none}
+.streak b{color:#e8f1ff;font-weight:600}.streak .m{color:var(--brass)}.streak .m.hot{color:var(--half);text-shadow:0 0 8px #ffd27a88}
+.streak .xp{color:var(--ok)}
+.streak .pop{display:inline-block;animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes spray{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.drop{animation:spray 1.1s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.drop{animation:none}}
+
+
+.stub{stroke:#36506e;stroke-width:5;stroke-linecap:round;transition:stroke .2s}
+.stub.on{stroke:var(--blue)}
+.stub.leak{stroke:#ff9a7a}
+.edge{stroke:#13243a;stroke-width:1.2}
+.mg-node.spin circle.n{transform-box:fill-box;transform-origin:center;animation:spin .25s}
+@keyframes spin{from{transform:scale(.85)}to{transform:scale(1)}}
+.src{fill:#10264a;stroke:var(--blue);stroke-width:2.4}
+/* верстак в мастерской, как у «Утечки» (.board.parch + src/lib/flow3d.js) */
+.board.parch{border:1px solid #3a2618;border-radius:10px;padding:8px 10px 10px;user-select:none;background:#0c0906;gap:6px}
+.board.parch .cap{color:#e8d6ae;text-align:center;font-size:13px}
+.board.parch .streak{color:#cdb88e}.board.parch .streak b{color:#f2e5c2}
+.board.parch .parch-stage{position:relative;width:calc(100% + 20px);flex:1 1 320px;min-height:290px;margin:0 -10px;overflow:hidden;border-block:1px solid #4a3a26;background:#0c0906;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+.board.parch .parch-stage canvas.flow3d,.board.parch .parch-stage canvas.parch3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.board.parch .parch-stage svg.ring{width:100%;max-height:100%;display:block}
+.board.parch .pslot{position:absolute;border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;z-index:2}
+.board.parch .pslot:hover{background:#7fd4ff14;box-shadow:0 0 0 1.5px #7fd4ff66}
+.board.parch .pslot:active{transform:scale(.95)}
+.board.parch .pslot:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.board.parch .btn{background:linear-gradient(180deg,#efe2c0,#d9c18c);color:#1a120c;border:1.5px solid #1a120c}
+.board.parch .btn:hover:not(:disabled),.board.parch .btn:hover:not([disabled]){background:linear-gradient(180deg,#fbf2dc,#e7d3a5);border-color:#1a120c;color:#1a120c}
+.board.parch .btn.ghost{background:transparent;color:#efe2c0;border-color:#efe2c066}
+.board.parch .btn.ghost:hover:not(:disabled),.board.parch .btn.ghost:hover:not([disabled]){background:#efe2c022;border-color:#efe2c0}
+
+</style></head><body><main>
+<nav><a href="Мини-игра — Эхо круга.html" class="">Эхо круга</a><a href="Мини-игра — Утечка.html" class="">Утечка</a><a href="Мини-игра — Проведи поток.html" class="on">Проведи поток</a><a href="Мини-игра — Что выйдет.html" class="">Что выйдет?</a><a href="Мини-игра — Сбор на такт.html" class="">Сбор на такт</a><a href="Мини-игра — Наполни узел.html" class="">Наполни узел</a><a href="Мини-игра — На износ.html" class="">На износ</a><a href="Мини-игра — Ведение потока.html" class="">Ведение потока</a></nav>
+<h1>Проведи поток</h1>
+<div class="where">интеллект · ваш склад (предложено)</div>
+<p class="lead">Этер идёт от ядра по нитям круга. Каждый узел — развилка: нажмите, чтобы повернуть её к другим соседям. Соберите путь так, чтобы этер дошёл до каждого узла и нигде не бил в пустоту — каждая открытая нить — утечка.</p>
+<div class="lv" id="lv"></div>
+<div class="board parch" id="board">
+  <div class="streak" id="run"></div>
+  <div class="cap" id="cap"></div>
+  <div class="parch-stage" id="stage" aria-label="Верстак в мастерской: нажимайте на узлы круга, чтобы повернуть развилки потока">
+    <svg class="ring" id="ring" viewBox="0 -6 360 252"></svg>
+    <div id="slots"></div>
+  </div>
+  <div class="res" id="res"></div>
+  <div class="row"><button class="btn ghost" id="stop">Закончить</button><button class="btn ghost again" id="next">Другой круг</button></div>
+</div>
+</main>
+<script src="minigames-data.js"></script>
+<script>
+const DATA = window.MG_DATA;   // узлы, круги, утечки — prototypes/minigames-data.js, один на все игры
+let level = 0;
+const $ = id => document.getElementById(id);
+function levelBar(onPick) {
+  LEVELS.forEach((L, i) => { const b = document.createElement("button"); b.innerHTML = `${L.id}<small>${L.sub}</small>`;
+    b.onclick = () => { level = i; paint(); onPick(); }; $("lv").appendChild(b); });
+  const paint = () => [...$("lv").children].forEach((b, i) => b.classList.toggle("on", i === level));
+  paint();
+}
+const MG_BASE = [10, 14, 18, 22, 26], MG_Q_MAX = 3, ECHO_Q = 6, OUT_Q = 4, BEAT_Q = 8, TRAIN_VEIN_S = 2;
+const FUEL = { units: 12, ml: 0.25, ripHp: 20 };   // тренировка: в игре — этер спутника (сколько «кругов») и сеть за безупречный круг
+const XP = (q, endless) => Math.round(MG_BASE[level] * Math.max(0, endless ? q || 0 : Math.min(MG_Q_MAX, q || 0)));   // опыт — как в игре
+/* в игре — засчитать итог; страница, открытая окном в заставе (prototypes/Застава — воксели.html, 03.12.2026), отдаёт итог ей */
+const DONE = q => { try { if (window.parent !== window) window.parent.postMessage({ zastavaMg: true, q }, location.origin); } catch (e) {} };
+let onDestroy = null;
+const NS = "http://www.w3.org/2000/svg";
+const LEVELS = [
+  { id: "I", n: [3], sub: "3 узла" }, { id: "II", n: [5], sub: "5 узлов" }, { id: "III", n: [7], sub: "7 узлов" },
+  { id: "IV", n: [3, 3], sub: "2 × 3" }, { id: "V", n: [7, 7], sub: "2 × 7" }
+];
+const rint = n => Math.floor(Math.random() * n);
+const pickR = a => a[rint(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fmtE = x => Math.round(x).toLocaleString("ru-RU");
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+/* Круги: один — по центру, два (переупаковка) — рядом, связаны нитями. */
+function layout(ns) {
+  const circles = ns.length === 1 ? [{ cx: 180, cy: 120, r: 92 }] : [{ cx: 92, cy: 120, r: 70 }, { cx: 268, cy: 120, r: 70 }];
+  const nodes = [];
+  ns.forEach((n, c) => { const C = circles[c]; C.n = n; for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / n; nodes.push({ c, k, a, x: C.cx + C.r * Math.cos(a), y: C.cy + C.r * Math.sin(a) }); } });
+  return { circles, nodes };
+}
+function frame(svg, circles, nodes, { chords = true, core = true } = {}) {
+  circles.forEach((C, c) => {
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 14, fill: "#070c18", "fill-opacity": .5, stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+    el("circle", { cx: C.cx, cy: C.cy, r: C.r + 8, fill: "none", stroke: "#2f5f7a", "stroke-width": 1, "stroke-dasharray": "4 6" }, svg);
+    const own = nodes.filter(n => n.c === c);
+    if (chords) own.forEach((a, i) => own.slice(i + 1).forEach(b => el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#1d3446", "stroke-width": 1 }, svg)));
+    if (core) el("circle", { cx: C.cx, cy: C.cy, r: 16, fill: "#070c18", stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+  });
+  if (circles.length === 2) for (let k = 0; k < 3; k++) el("line", { x1: circles[0].cx + circles[0].r + 14, y1: 100 + k * 20, x2: circles[1].cx - circles[1].r - 14, y2: 110 + k * 10, stroke: "#7fd4ff", "stroke-width": 1.4, "stroke-dasharray": "4 4", opacity: .6 }, svg);
+}
+/* Знак узла — разметка мастерской (src/lib/ui.js → glyphSVG). */
+function glyph(parent, key, x, y, s) {
+  const g = el("g", { class: "gl", transform: `translate(${x - s / 2},${y - s / 2})` }, parent);
+  if (key && DATA.nodes[key]) g.innerHTML = DATA.nodes[key].svg.replace("<svg ", `<svg width="${s}" height="${s}" `);
+  return g;
+}
+const glyphHTML = (key, cls = "") => key && DATA.nodes[key] ? `<span class="gl ${cls}">${DATA.nodes[key].svg}</span>` : "";
+const plural = (n, one, few, many) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; };
+const verdict = acc => acc >= 0.99 ? "Безупречно" : acc >= 0.7 ? "Хорошо" : acc >= 0.4 ? "Неплохо" : "Не вышло";
+/* Бесконечный режим (решено 06.10.2026): задача за задачей, пока не «Закончить». Задача на 70% и выше — серия растёт,
+   множитель ×1, ×1,1 … ×2; ниже — серия с нуля. Опыт — Σ точность × множитель, без потолка (как runQ в game/minigames.js). */
+const RUN = { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat: "", t: 0 };
+const runMult = st => Math.min(2, 1 + 0.1 * (Math.max(1, st) - 1));
+const fmtMul = m => "×" + String(Math.round(m * 10) / 10).replace(".", ",");
+function runBar(pop) {
+  const el = $("run"); if (!el) return;
+  const next = runMult(RUN.streak + 1);
+  el.innerHTML = `<span>серия <b>${RUN.streak}</b></span><span class="m${next >= 2 ? " hot" : ""}${pop ? " pop" : ""}">${fmtMul(next)}</span>` +
+    `<span class="xp">опыт +${XP(RUN.q, true)}</span>`;
+}
+function runStart(stat, words = ["Задач", "удачных"]) {
+  Object.assign(RUN, { q: 0, n: 0, good: 0, streak: 0, best: 0, over: false, stat, words });
+  const b = $("stop"); if (b) { b.hidden = false; b.onclick = runStop; }
+  runBar(false);
+}
+/* Задача решена (acc 0…1): в копилку, серия, и через ms — следующая (next). */
+function ROUND(acc, next, ms = 2400) {
+  if (RUN.over) return;
+  const ok = acc >= 0.7;
+  RUN.n++; RUN.streak = ok ? RUN.streak + 1 : 0; RUN.best = Math.max(RUN.best, RUN.streak); if (ok) RUN.good++;
+  RUN.q += acc * (ok ? runMult(RUN.streak) : 1);
+  runBar(ok);
+  clearTimeout(RUN.t); RUN.t = setTimeout(() => { if (!RUN.over) next(); }, ms);
+}
+function runStop() {
+  if (RUN.over) return; RUN.over = true; clearTimeout(RUN.t);
+  const b = $("stop"); if (b) b.hidden = true;
+  if (RUN.n) DONE(RUN.q);                     // ни одной задачи — не засчитывается (и час не тратится)
+  $("res").innerHTML = RUN.n ? `${RUN.words[0]}: ${RUN.n}, ${RUN.words[1]} ${RUN.good} · лучшая серия ${RUN.best} (${fmtMul(runMult(RUN.best))})<br>${RUN.stat} <b>+${XP(RUN.q, true)}</b> опыта`
+                             : "Ни одной задачи — опыта нет";
+  if (RUN.onStop) RUN.onStop();
+}
+
+
+/* Граф круга: узлы кольца, ядро каждого круга; нити — соседи по кольцу и спицы к ядру, в семиузловом — ещё хорды через один.
+   В переупаковке ядра двух кругов связаны: этер идёт из левого ядра в правое.
+   Решение — случайное остовное дерево (путь без петель), развилки повёрнуты наугад. Годится любой путь без утечек. */
+let G = null, moves = 0, won = false, flow3d = null, ro = null;
+
+if (typeof createFlow3D === "function") {
+  try { flow3d = createFlow3D($("stage")); } catch (e) { flow3d = null; }
+}
+if (flow3d) {
+  if ($("ring")) $("ring").style.display = "none";
+  flow3d.onResize = refreshRects;
+  if (typeof ResizeObserver === "function" && $("stage")) {
+    ro = new ResizeObserver(refreshRects);
+    ro.observe($("stage"));
+  }
+  onDestroy = () => {
+    if (ro) { ro.disconnect(); ro = null; }
+    if (flow3d) { flow3d.dispose(); flow3d = null; }
+  };
+}
+
+function build() {
+  const { circles, nodes } = layout(LEVELS[level].n);
+  const V = nodes.map(n => ({ x: n.x, y: n.y, c: n.c, ring: true }));
+  const cores = circles.map((C, c) => V.push({ x: C.cx, y: C.cy, c, core: true }) - 1);
+  const E = [];
+  circles.forEach((C, c) => { const own = V.map((v, i) => i).filter(i => V[i].ring && V[i].c === c), n = own.length;
+    own.forEach((i, k) => { E.push([i, own[(k + 1) % n]]); E.push([i, cores[c]]); if (n >= 7) E.push([i, own[(k + 2) % n]]); }); });
+  if (cores.length === 2) E.push([cores[0], cores[1]]);
+  V.forEach((v, i) => { v.nb = E.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]);
+    v.nb.sort((a, b) => Math.atan2(V[a].y - v.y, V[a].x - v.x) - Math.atan2(V[b].y - v.y, V[b].x - v.x)); });
+  // остовное дерево от левого ядра (случайный Прим)
+  const inT = new Set([cores[0]]), T = new Set(), key = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+  if (cores.length === 2) { inT.add(cores[1]); T.add(key(cores[0], cores[1])); }
+  while (inT.size < V.length) {
+    const cand = E.filter(([a, b]) => inT.has(a) !== inT.has(b) && !(V[a].core && V[b].core));
+    const [a, b] = pickR(cand); T.add(key(a, b)); inT.add(a); inT.add(b);
+  }
+  V.forEach((v, i) => { v.sol = v.nb.map(j => T.has(key(i, j))); v.mask = [...v.sol]; });
+  // перемешать развилки кольца; ядра неподвижны
+  let par = 0;
+  V.forEach(v => { if (!v.ring) return; const d = v.nb.length, r = rint(d); for (let k = 0; k < r; k++) v.mask = rot(v.mask);
+    par += minTurns(v.mask, v.sol); });
+  if (!par) return build();
+  return { V, circles, nodes, cores, par, E };
+}
+const rot = m => m.map((_, j) => m[(j - 1 + m.length) % m.length]);
+function minTurns(m, sol) { let x = [...m]; for (let k = 0; k < m.length; k++) { if (x.every((b, j) => b === sol[j])) return k; x = rot(x); } return 0; }
+const points = (G, i, j) => G.V[i].mask[G.V[i].nb.indexOf(j)];
+function state() {
+  const { V, cores } = G, lit = new Set([cores[0]]), stack = [cores[0]];
+  while (stack.length) { const i = stack.pop(); V[i].nb.forEach((j, d) => { if (V[i].mask[d] && points(G, j, i) && !lit.has(j)) { lit.add(j); stack.push(j); } }); }
+  let leaks = 0;
+  V.forEach((v, i) => v.nb.forEach((j, d) => { if (v.mask[d] && !points(G, j, i) && lit.has(i)) leaks++; }));
+  return { lit, leaks, all: lit.size === V.length };
+}
+function turnNode(i) {
+  if (won || RUN.over || !G || !G.V[i] || !G.V[i].ring) return;
+  G.V[i].mask = rot(G.V[i].mask);
+  moves++;
+  render();
+}
+function refreshRects() {
+  const host = $("slots");
+  if (!host || !flow3d || !G) return;
+  const rects = flow3d.slotRects();
+  const n = G.nodes.length;
+  while (host.children.length < n) {
+    const idx = host.children.length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pslot";
+    b.dataset.slot = String(idx);
+    b.onclick = () => turnNode(idx);
+    host.appendChild(b);
+  }
+  while (host.children.length > n) host.lastChild.remove();
+  for (let i = 0; i < n; i++) {
+    const r = rects[i] || { x: 0, y: 0, r: 22 };
+    let minD = Infinity;
+    for (let j = 0; j < n; j++) {
+      if (i === j || !rects[j]) continue;
+      const d = Math.hypot(rects[j].x - r.x, rects[j].y - r.y);
+      if (d < minD) minD = d;
+    }
+    const maxNonOverlap = Number.isFinite(minD) ? minD * 0.47 : Math.max(20, r.r);
+    const rad = Math.min(maxNonOverlap, Math.max(20, r.r));
+    const b = host.children[i];
+    b.style.left = (r.x - rad) + "px";
+    b.style.top = (r.y - rad) + "px";
+    b.style.width = (rad * 2) + "px";
+    b.style.height = (rad * 2) + "px";
+    b.disabled = won || RUN.over;
+    b.setAttribute("aria-label", `Узел ${i + 1}: повернуть развилку`);
+  }
+}
+function newPuzzle() { G = build(); moves = 0; won = false; $("res").innerHTML = ""; render(); }
+function render() {
+  const { V, circles } = G, st = state(), lost = st.leaks;
+  if (flow3d) {
+    flow3d.sync(G, st, lost);
+    refreshRects();
+  } else {
+    const svg = $("ring"); svg.innerHTML = "";
+    circles.forEach(C => { el("circle", { cx: C.cx, cy: C.cy, r: C.r + 14, fill: "#070c18", "fill-opacity": .5, stroke: "#7fd4ff", "stroke-width": 2 }, svg);
+      el("circle", { cx: C.cx, cy: C.cy, r: C.r + 8, fill: "none", stroke: "#2f5f7a", "stroke-width": 1, "stroke-dasharray": "4 6" }, svg); });
+    G.E.forEach(([a, b]) => el("line", { class: "edge", x1: V[a].x, y1: V[a].y, x2: V[b].x, y2: V[b].y }, svg));
+    const R = G.nodes.length > 5 && circles.length === 1 ? 15 : circles.length === 2 ? 13 : 18;
+    V.forEach((v, i) => v.nb.forEach((j, d) => { if (!v.mask[d]) return;
+      const w = V[j], f = v.core && w.core ? 0.5 : 0.5, x2 = v.x + (w.x - v.x) * f, y2 = v.y + (w.y - v.y) * f;
+      const on = st.lit.has(i), leak = on && !points(G, j, i);
+      el("line", { class: "stub" + (on ? " on" : "") + (leak ? " leak" : ""), x1: v.x, y1: v.y, x2, y2 }, svg);
+      if (leak) for (let k = 0; k < 3; k++) el("circle", { class: "drop", cx: x2, cy: y2, r: 2, fill: "#ff9a7a", style: `--dx:${(w.x - v.x) * 0.15 + (Math.random() - .5) * 10}px;--dy:${(w.y - v.y) * 0.15 + (Math.random() - .5) * 10}px;animation-delay:${k * .3}s` }, svg); }));
+    V.forEach((v, i) => {
+      const g = el("g", { class: "mg-node" + (st.lit.has(i) ? " lit" : "") }, svg);
+      el("circle", { class: v.core ? "src" : "n", cx: v.x, cy: v.y, r: v.core ? 16 : R }, g);
+      if (v.ring) g.onclick = () => turnNode(i);
+    });
+  }
+  $("cap").textContent = `ходов ${moves} · дошло до ${st.lit.size - G.cores.length} из ${G.nodes.length} узлов · утечек ${lost}`;
+  if (st.all && !lost && !won && !RUN.over) { won = true; if (flow3d) refreshRects(); const acc = Math.min(1, G.par / Math.max(moves, 1)); ROUND(acc, newPuzzle);
+    $("res").innerHTML = `${verdict(acc)}: поток проведён за ${moves} ${plural(moves, "ход", "хода", "ходов")} (наименьшее — ${G.par})`; }
+}
+$("next").onclick = newPuzzle;
+RUN.onStop = () => { won = true; if (flow3d) refreshRects(); };
+levelBar(() => { runStart("интеллект"); newPuzzle(); }); runStart("интеллект"); newPuzzle();
+
+</script></body></html>

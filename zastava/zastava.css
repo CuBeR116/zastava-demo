@@ -1,0 +1,277 @@
+/* Застава в вокселях (02.12.2026): поле заставы — крепость на поляне, лес, дороги, стены четырёх уровней, снабжение, стража;
+   орда, огонь и круги — из «Натиска» (prototypes/Натиск — воксели.html). Шаг 5 — тёмный интерфейс по макету «Carbon с сеткой»
+   (выбран автором 01.12.2026; Арты/Оборона — макеты UI 2026-12-01), стили и значки — как в экране заставы td-noch
+   (src/screens/NightScreen.vue): тёмное железо, потёртый пергамент, сургуч; тёплый свет — только огонь. */
+:root{color-scheme:dark;--iron:#1c1b19;--iron-2:#262420;--iron-hi:#4a443b;--rivet:#6b6356;--parch:#cdbb94;--parch-2:#b39d74;--ink:#24190f;
+  --seal:#7a1d16;--seal-hi:#a8322a;--flame:#e8a94a;--blood:#c0392b;--bone:#d8c9a6;--eter:#7fd4ff;
+  --f-display:"Forum",Georgia,serif;--f-ui:"Alegreya Sans","Segoe UI",system-ui,sans-serif;--f-data:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d0e10;color:var(--bone);font:15px/1.3 var(--f-ui);overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:560px;margin:0 auto;background:#0d0e10}
+/* железная балка ресурсов */
+.n-top{display:flex;align-items:center;gap:6px;padding:5px 6px;min-height:52px;font:13px var(--f-data);white-space:nowrap;
+  background:linear-gradient(#2a2825,#181715);border-bottom:2px solid #0b0a09;box-shadow:inset 0 1px 0 var(--iron-hi),0 2px 6px #000a}
+.n-x{flex:0 0 auto;min-width:44px;min-height:44px;background:linear-gradient(#34312c,#1e1c19);border:1px solid #0b0a09;border-radius:4px;
+  box-shadow:inset 0 1px 0 var(--rivet),inset 0 -2px 0 #0008;color:var(--bone);font:400 20px var(--f-display);padding:0}
+.n-res{display:inline-flex;align-items:center;gap:3px;color:var(--bone);font:13px var(--f-data);min-width:0}
+.n-res img{width:22px;height:22px;flex:0 0 auto}
+@media (max-width:440px){.n-top{gap:4px}.n-top .n-res{font-size:12px;gap:2px}.n-top .n-res img{width:19px;height:19px}}   /* еда — два счётчика (03.12.2026): на узком экране шапка плотнее, чтобы ночью влезли крепость, дерево, камень, пшеница и мясо */
+.n-top .n-res{flex:1 1 auto;justify-content:center}
+.n-res small{font-size:10px;opacity:.55;margin-left:1px}.n-res.lack span{color:#ff8a70}.n-res.full span{color:var(--flame)}
+.n-res .inc{display:block;font:10px/1.1 var(--f-data);font-style:normal;color:#9ccf7a}.n-res .inc.lim{color:var(--flame)}   /* сколько привезут за сутки: от … до; оранжевым — упёрлось в предел склада */
+.pop-y{font:12px var(--f-data);color:#cfe7b8}
+.b-card .b-y{display:flex;align-items:center;gap:2px;font:10.5px var(--f-data);color:#2f5a1e}.b-card .b-y img{width:12px;height:12px}.b-card.poor .b-y{color:#7f9a6a}
+/* шапка — три столбика по два ресурса (автор 06.12.2026: «интерфейс забит показателями»; дерево и камень, пшеница и мясо,
+   медяки и жители); привоз до утра — мелко в строку, «до утра» — в подсказке */
+.n-col{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;flex:1 1 0;min-width:0;padding-left:6px}
+.n-col + .n-col{border-left:1px solid #ffffff18}
+.n-top .n-col .n-res{flex:0 0 auto;justify-content:flex-start;font-size:14px;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden}
+.n-top .n-col .n-res img{width:20px;height:20px}
+.n-col .n-res .inc{display:inline;margin-left:3px;font-size:10px}
+@media (max-width:440px){.n-top .n-col .n-res{font-size:13px}.n-top .n-col .n-res img{width:19px;height:19px}.n-col{padding-left:4px}}
+.n-top.night .n-col small,.n-top.night .n-col .inc{display:none}   /* ночью пределы не нужны: полон — число и так оранжевое */
+/* здоровье крепости — над самой крепостью (автор 06.12.2026); ушла из кадра — у края со стрелкой к ней, нажать — камера к ней */
+.keep-bar{position:absolute;z-index:6;left:0;top:0;display:flex;align-items:center;gap:4px;padding:0;margin:0;border:0;background:none;color:var(--bone);
+  transform:translate(-50%,-100%);pointer-events:none;font:12px var(--f-data);text-shadow:0 1px 2px #000,0 0 3px #000}
+.keep-bar[hidden]{display:none}
+.keep-bar img{width:20px;height:20px}
+.keep-bar i{position:relative;display:block;width:96px;height:12px;border-radius:7px;background:#1a0c0acc;border:1.5px solid #000a;overflow:hidden;box-shadow:0 1px 3px #000}
+.keep-bar i u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e0574a,#9c231c)}
+.keep-bar .ar{display:none;position:absolute;left:50%;top:50%;width:16px;height:16px;fill:#e8c48a;stroke:#1a120c;stroke-width:1;filter:drop-shadow(0 1px 2px #000)}   /* стрелка — снаружи, с той стороны, где крепость */
+.keep-bar.edge{transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:#1d1611e8;border:1px solid #5a4630;border-radius:14px;padding:4px 9px}
+.keep-bar.edge .ar{display:block}
+.keep-bar.low i u{background:linear-gradient(#ff6a50,#c0392b);animation:keepLow .7s ease-in-out infinite alternate}
+@keyframes keepLow{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.keep-bar.low i u{animation:none}}
+.n-food.low{color:#ff9c7a}.n-meat{color:#a89a80}.n-meat.ok{color:#f0c060}   /* мясо: хватает всем магам — золотым (вкусный стол) */.n-hour{color:var(--flame)}
+.n-top:not(.ready) .n-res{visibility:hidden}   /* пока игра грузится — пустых значков и полосы крепости не видно; .ready ставит updateHud */
+.n-sub{margin:0;padding:2px 10px;font:11px var(--f-data);color:#b8a98a;background:#141311;border-bottom:1px solid #0b0a09;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* поле */
+#stage{position:relative;flex:1;min-height:200px;overflow:hidden;background:#0d0e10}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:9px;top:6px;pointer-events:none;text-shadow:0 1px 0 #000,0 0 8px #000}
+.hud b{display:block;font:400 clamp(24px,7vw,34px)/1 var(--f-display);color:var(--bone)}
+.hud span{display:block;font:12px var(--f-data);color:#b8a98a}
+.kills{position:absolute;right:8px;top:6px;text-align:right;font:11px/1.35 var(--f-data);color:#b8a98a;pointer-events:none;text-shadow:0 1px 0 #000,0 0 6px #000}
+.kills b{color:var(--bone);font-weight:400}
+.perf{position:absolute;left:8px;bottom:4px;font:9.5px var(--f-data);color:#6b6356;pointer-events:none}
+/* кнопки под большим пальцем — правый нижний угол поля (решено автором 02.12.2026; 03.12.2026 камера убрана): сверху — «Стена»,
+   под ней — «Строить» (лист стройки), пока что-то в руке или тащат — ✕ (см. renderFab) */
+.n-compass{position:absolute;left:10px;top:72px;z-index:2;width:44px;height:44px;border-radius:50%;padding:0;background:radial-gradient(circle at 40% 32%,#3a3631,#1c1a17 70%);
+  border:2px solid #0b0a09;box-shadow:inset 0 1px 0 var(--rivet),0 2px 6px #000c;color:var(--bone)}
+.n-compass span{display:flex;flex-direction:column;align-items:center;line-height:1;font:12px var(--f-data);color:#e05a4a}.n-compass b{font:400 13px var(--f-display);color:var(--bone)}
+.fab{position:absolute;right:10px;bottom:18px;z-index:2;display:grid;grid-template-columns:auto;gap:8px;align-items:end;justify-items:center}   /* столбик: «Стена» над молотом (камеры нет, 03.12.2026) */
+.fab .fab-x{background:radial-gradient(circle at 38% 32%,#5a2a24,#2a1412 70%);border-color:#a8322a}.fab .fab-x .x{font:400 26px/1 var(--f-display);color:#f0d9c0}
+.fab .fab-x.hot{transform:scale(1.15);border-color:#ff8a70;box-shadow:0 0 0 3px #e05a4a88,0 0 18px #e05a4a99}   /* палец с постройкой над ✕ — отпустить = отменить */
+.fab button{width:58px;height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:50%;
+  background:radial-gradient(circle at 40% 32%,#3a3631,#1c1a17 70%);border:2px solid #0b0a09;box-shadow:inset 0 1px 0 var(--rivet),0 3px 8px #000c;color:var(--bone)}
+.fab button img{width:30px;height:30px}.fab button small{font:9.5px/1 var(--f-ui);margin-top:1px;color:#b8a98a}
+.fab .fab-last{background:radial-gradient(circle at 40% 32%,#e2d2ad,var(--parch) 60%,var(--parch-2));border-color:#3a2a18}
+.fab .fab-last small{color:var(--ink)}
+/* толщина стены — кружок слева от «Стены» (автор 04.12.2026): касание — 1 → 2 → 3 слоя */
+.fab .fab-wall{position:relative}.fab .fab-th{position:absolute;left:-46px;top:-11px;width:38px;height:38px;font:400 15px/1 var(--f-display);color:var(--bone)}
+.fab .fab-th small{font-size:8.5px}
+/* высота стены — кружок над толщиной (автор 04.12.2026: «высоту стены — выбирать, как толщину, и иконки под них») */
+.fab .fab-hi{position:absolute;left:-46px;top:-55px;width:38px;height:38px;color:var(--bone)}
+.fab .fab-th,.fab .fab-hi{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:0}
+.fab .fab-th svg,.fab .fab-hi svg{width:22px;height:18px;display:block}.fab .fab-th img,.fab .fab-hi img,.fab-pick img{width:24px;height:20px;object-fit:contain}
+/* меню выбора высоты и толщины (автор 04.12.2026: «при клике на высоту или ширину появляется меню влево с выбором — с анимацией»):
+   ряд кружков выезжает влево из-под нажатого, ближний первым; выбор или касание мимо — уезжает обратно */
+.fab-pick{position:absolute;right:106px;display:flex;flex-direction:row;gap:6px;padding:4px 5px;border-radius:24px;pointer-events:none;z-index:3;
+  background:linear-gradient(#2a251fee,#141311f2);border:1px solid #4a443b;box-shadow:0 4px 14px #0009,inset 0 1px 0 #ffffff12;
+  opacity:0;transform:scaleX(.2);transform-origin:right center;transition:transform .2s cubic-bezier(.2,.9,.3,1.1),opacity .15s ease}
+.fab-pick:empty{display:none}.fab-pick.hi{top:-60px}.fab-pick.th{top:-16px}   /* кружки подняты (часы ниже 706 px — ряд толщины их не задевает) */
+.fab-pick.on{opacity:1;transform:none}
+.fab .fab-pick button{width:38px;height:38px;color:var(--bone);opacity:0;transform:translateX(calc(44px * (var(--k) + 1))) scale(.55);
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.25) calc(var(--k) * 35ms),opacity .16s ease calc(var(--k) * 35ms)}
+.fab-pick.on{pointer-events:auto}.fab .fab-pick.on button{opacity:1;transform:none}
+.fab-pick button small{font:400 8.5px/1 var(--f-display);margin-top:1px;color:#d8c8a8}
+.fab .fab-hi.open,.fab .fab-th.open{border-color:var(--flame)}
+@media (prefers-reduced-motion:reduce){.fab .fab-pick button,.fab-pick{transition:opacity .1s;transform:none}}.fab .fab-hi small,.fab .fab-th small{font:400 8.5px/1 var(--f-display);margin-top:1px}
+.fab button[aria-pressed="true"]{border-color:var(--flame);box-shadow:inset 0 1px 0 var(--rivet),0 0 0 2px #e8a94a88,0 0 14px #e8a94a66}
+.fab .fab-build{background:radial-gradient(circle at 38% 32%,var(--seal-hi),var(--seal) 62%,#4a100c)}
+.fab .fab-build small{color:#f0d9c0}
+/* нижняя часть: железная плита */
+.n-bot{padding:6px 0 calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;min-width:0;
+  background:linear-gradient(#1f1d1a,#121110);border-top:2px solid #0b0a09;box-shadow:inset 0 1px 0 var(--iron-hi)}
+.n-hint{margin:0 10px;font-size:12.5px;line-height:1.3;color:var(--bone);height:3.9em;overflow:hidden}   /* высота постоянная: поле не прыгает под пальцем */
+.n-hint b{color:var(--flame);font-weight:500}
+/* полоса выбранного — пергамент */
+.n-picked{display:flex;gap:8px;align-items:center;min-height:50px;margin:0 8px;padding:4px 8px;color:var(--ink);border-radius:3px;
+  background:radial-gradient(ellipse at 30% 40%,#d9c8a1,var(--parch) 60%,var(--parch-2));box-shadow:inset 0 0 10px #5a40208c,0 1px 0 #000}
+.n-picked>img{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+.n-picked b{font:400 16px/1.1 var(--f-display);margin-right:6px}
+.n-picked p{margin:1px 0 0;font:11.5px/1.25 var(--f-ui);color:#3a2a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.n-cost{display:inline-flex;align-items:center;gap:1px;margin-right:5px;font:12px var(--f-data);color:var(--ink)}
+.n-cost img{width:15px;height:15px}.n-cost.lack{color:var(--blood);font-weight:700}
+/* сетка плиток: пергамент; на что не хватает — копоть и багровая цена */
+.n-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 8px}
+.n-tile{position:relative;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px 3px 2px;
+  background:radial-gradient(ellipse at 50% 35%,#d6c49c,var(--parch) 55%,var(--parch-2));color:var(--ink);border:1px solid #3a2a18;border-radius:3px;box-shadow:inset 0 0 8px #5a402080}
+.n-tile>img{position:absolute;left:50%;top:4px;transform:translateX(-50%);height:28px;max-width:80%;object-fit:contain}
+.n-tile small{font:10.5px/1.05 var(--f-ui);text-align:center;z-index:1;text-shadow:0 0 3px #e6d8b6}
+.n-tile .n-cost{font-size:10.5px;margin:0 2px;z-index:1}.n-tile .n-cost img{width:12px;height:12px}
+.n-tile.poor{background:linear-gradient(#2a2622,#1d1a17);color:#8a7f6a;border-color:#0b0a09;box-shadow:inset 0 0 10px #000}
+.n-tile.poor small{text-shadow:none}.n-tile.poor>img{filter:grayscale(.7) brightness(.55)}.n-tile.poor .n-cost{color:#8a7f6a}.n-tile.poor .n-cost.lack{color:#e05a4a}
+.n-tile[aria-pressed="true"]{outline:2px solid var(--flame);outline-offset:-1px;box-shadow:inset 0 0 8px #5a402080,0 0 12px #e8a94a66}
+.n-tile[aria-pressed="true"]::after{content:"";position:absolute;right:-4px;top:-4px;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,var(--seal-hi),var(--seal) 70%);box-shadow:0 1px 2px #000}
+.n-tile:disabled{opacity:.45;cursor:default}
+/* ночной ряд: жетоны кругов — круглые, как кнопки стройки днём; цена — под значком; выбранный — огненным кольцом */
+.n-grid:has(.n-tok){display:flex;justify-content:center;align-items:center;gap:6px;margin:0 8px}
+.n-grid .n-tok{flex:0 1 54px;min-width:40px;height:auto;aspect-ratio:1}   /* кругов много — жетоны ужимаются, ряд не вылезает за экран */
+.n-tok{position:relative;width:54px;height:54px;flex:none;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  color:var(--bone);background:radial-gradient(circle at 40% 32%,#3a3631,#1c1a17 70%);border:2px solid var(--tier,#0b0a09);   /* кольцо — по редкости круга (zastava-spellart.js: TIER_COL) */box-shadow:inset 0 1px 0 var(--rivet),0 3px 8px #000c;cursor:pointer}
+.n-tok img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+.n-tok.art img{width:34px;height:34px;filter:drop-shadow(0 0 2px var(--mc)) drop-shadow(0 0 5px color-mix(in srgb,var(--mc) 55%,transparent))}   /* значок вещество × форма: крупнее — вырезан с запасом под свечение */
+.n-tok.mv::before{content:"";position:absolute;left:7px;top:15px;width:14px;height:12px;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(180deg,#f1e6c8 0 1.5px,#0000 1.5px 4px);-webkit-mask-image:linear-gradient(90deg,#0000,#000);mask-image:linear-gradient(90deg,#0000,#000)}   /* летит — след слева */
+.n-tok span{font:600 10px/1 var(--f-data);color:#7fe6ff;text-shadow:0 1px 1px #000;margin-top:1px}
+.n-tok[aria-pressed="true"]{border-color:var(--flame);box-shadow:0 0 0 2px #e8a94a88,0 0 14px #e8a94a88,inset 0 1px 0 var(--rivet)}
+.n-tok:disabled{opacity:.4;filter:grayscale(.6);cursor:default}
+.n-round{width:42px;height:42px;flex:none;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--bone);font:13px var(--f-data);
+  background:radial-gradient(circle at 40% 32%,#3a3631,#1c1a17 70%);border:2px solid #0b0a09;box-shadow:inset 0 1px 0 var(--rivet),0 3px 8px #000c}
+.n-round img{width:20px;height:20px}.n-round[aria-pressed="true"]{color:var(--ink);background:radial-gradient(circle at 40% 32%,#e2c983,#7a5a2e 70%)}
+.n-grid:has(.n-tok) .n-round:first-child{margin-right:auto}.n-grid:has(.n-tok) .n-round:last-child{margin-left:auto}
+.n-tile.spell>img{height:26px}.n-tile .eter{font:10px var(--f-data);color:#1d4a5a;z-index:1}
+/* маги ночью: карточки на пергаменте */
+.n-squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 8px}
+.n-mage{padding:3px 6px 4px;color:var(--ink);border-radius:3px;border:1px solid #3a2a18;
+  background:radial-gradient(ellipse at 30% 40%,#d9c8a1,var(--parch) 60%,var(--parch-2));box-shadow:inset 0 0 8px #5a402080}
+.n-mage b{display:block;font:400 14px/1.1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-mage small{display:block;font:10px var(--f-data);color:#3a2a1a;white-space:nowrap;overflow:hidden}
+.n-mage.cast{outline:2px solid #3aa6c0;outline-offset:-1px;box-shadow:inset 0 0 8px #5a402080,0 0 10px #3aa6c066}
+.n-vial{display:flex;align-items:center;gap:3px;margin-top:2px}.n-vial img{width:14px;height:14px}
+.n-vial i{flex:1;height:7px;background:#1d1a17;border:1px solid #3a2a18}.n-vial i u{display:block;height:100%;background:#3aa6c0}
+/* кнопки: железо и сургуч */
+.n-bar{display:flex;gap:6px;margin:0 8px;align-items:stretch}
+.n-iron{min-width:44px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;
+  background:linear-gradient(#34312c,#1e1c19);border:1px solid #0b0a09;border-radius:4px;box-shadow:inset 0 1px 0 var(--rivet),inset 0 -2px 0 #0008;color:var(--bone);font:14px var(--f-ui)}
+.n-iron img{width:22px;height:22px}.n-iron.sq{padding:0 8px;font:13px var(--f-data)}
+.n-iron[aria-pressed="true"]{color:var(--ink);background:linear-gradient(#b8945a,#7a5a2e);box-shadow:inset 0 1px 0 #e8c983}
+.n-stat{display:inline-flex;align-items:center;gap:4px;padding:0 6px;font:13px var(--f-data);color:var(--bone);white-space:nowrap}.n-stat img{width:20px;height:20px}
+.n-seal{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;
+  background:linear-gradient(#2a2825,#151413);border:1px solid #0b0a09;border-radius:4px;box-shadow:inset 0 1px 0 var(--iron-hi),0 0 14px #e8a94a1f;color:var(--bone);font:400 17px var(--f-display)}
+.n-seal small{font:11px var(--f-data);color:#a8997c}
+.n-seal .wax{width:40px;height:40px;margin:-6px 0;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:47% 53% 50% 46%;
+  background:radial-gradient(circle at 38% 32%,var(--seal-hi),var(--seal) 62%,#4a100c);box-shadow:0 2px 4px #000,inset 0 0 6px #0006}
+.n-seal .wax img{width:22px;height:22px;opacity:.85}
+/* итог ночи и справка — пергамент поверх поля */
+#over,#help{position:absolute;inset:0;display:none;place-items:center;background:#0b0a09c8;z-index:3}
+#over.on,#help.on{display:grid}
+/* кнопки над постройкой по касанию: «Улучшить» (цена и прирост) и «Удалить» */
+#pop{position:absolute;z-index:4;display:none;flex-direction:column;align-items:stretch;gap:5px;transform:translate(-50%,-100%);max-width:min(94%,360px)}
+#pop.on{display:flex}
+/* меню постройки — появляется и уходит (автор 04.12.2026): вырастает из постройки снизу, кнопки — по очереди */
+#pop{transform-origin:50% 100%}
+#pop.on{animation:popIn .24s cubic-bezier(.2,.9,.3,1.3) both}
+#pop.out{animation:popOut .15s ease-in both;pointer-events:none}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-100%) translateY(14px) scale(.82)}to{opacity:1;transform:translate(-50%,-100%)}}
+@keyframes popOut{to{opacity:0;transform:translate(-50%,-100%) translateY(10px) scale(.9)}}
+#pop.in>*{animation:popRow .26s cubic-bezier(.2,.9,.3,1.2) both}
+#pop.in>*:nth-child(2){animation-delay:.04s}#pop.in>*:nth-child(3){animation-delay:.08s}#pop.in>*:nth-child(4){animation-delay:.12s}#pop.in>*:nth-child(5){animation-delay:.16s}#pop.in>*:nth-child(n+6){animation-delay:.2s}
+@keyframes popRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#pop.on,#pop.out,#pop.in>*{animation-duration:.01s}}
+.pop-b .gain b{font:600 13px var(--f-data);color:#2f5a1e}.pop-b .gain img{width:16px;height:16px;vertical-align:-3px}
+.pop-b .need{width:auto;display:flex;align-items:center;gap:3px;font:600 13px var(--f-data);color:#8a1d14}
+.pop-b .need i{display:flex;align-items:center;gap:1px;font-style:normal}.pop-b .need img{width:20px;height:20px}.pop-b .need i.ok{color:#2f5a1e}
+.pop-b.del .rf{display:flex;align-items:center;gap:2px;font:600 14px var(--f-data);color:#8fe36a}.pop-b.del .rf img{width:18px;height:18px}
+.pop-t{align-self:center;padding:2px 10px;font:400 15px var(--f-display);color:var(--bone);background:#0b0a09cc;border-radius:3px;white-space:nowrap}
+.pop-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:46px;padding:6px 10px;text-align:left;color:var(--ink);border:1px solid #3a2a18;border-radius:4px;
+  background:radial-gradient(ellipse at 30% 30%,#ddcca6,var(--parch) 55%,var(--parch-2));box-shadow:inset 0 0 10px #5a402080,0 4px 12px #000}
+.pop-b b{font:400 18px var(--f-display)}.pop-b .gain{font:12.5px var(--f-data);color:#2f5a1e}.pop-b small{width:100%;font:12px var(--f-ui);color:#8a1d14}
+.pop-b.del{background:linear-gradient(#2a2622,#1d1a17);color:var(--bone);border-color:#0b0a09;box-shadow:inset 0 1px 0 var(--iron-hi),0 4px 12px #000}
+.pop-b.del small{width:auto;color:#b8a98a}.pop-b.del .n-cost{color:var(--bone)}
+/* наём отряда за медяки (06.12.2026) */
+.pop-b.pop-hire{opacity:1;justify-content:flex-start}.pop-hire small{flex-basis:100%;font:12px var(--f-ui);color:#5a4020}.pop-hire small img{width:13px;height:13px;vertical-align:-2px}
+.ph-row{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.ph-row i{font:400 20px var(--f-display);font-style:normal;min-width:22px;text-align:center}
+.ph-pm{width:34px;height:34px;border-radius:50%;border:1.5px solid #4a3220;background:radial-gradient(circle at 40% 35%,#efe2c0,#cdb98d 80%);font:400 20px/1 var(--f-display);color:var(--ink)}
+.ph-pm[disabled]{opacity:.4}
+.pop-b.pop-trade{opacity:1;flex-direction:column;align-items:stretch}.pop-trade>b{text-align:left}.pop-trade small{font:12px var(--f-ui);color:#5a4020}
+.pt-row{display:flex;align-items:center;gap:6px}.pt-row img{width:22px;height:22px}
+.pt-b{flex:1;min-height:34px;border-radius:6px;border:1.5px solid #4a3220;background:linear-gradient(#f0e3c2,#d6c296);font:14px var(--f-ui);color:var(--ink)}.pt-b[disabled]{opacity:.4}
+.pop-b[disabled]{opacity:.75}.pop-b[disabled] b{color:#6a5a40}.pop-b.off{justify-content:center;opacity:.8}
+.n-card{width:min(92%,380px);max-height:92%;overflow-y:auto;padding:14px 16px;color:var(--ink);border:1px solid #3a2a18;border-radius:4px;
+  background:radial-gradient(ellipse at 30% 30%,#ddcca6,var(--parch) 55%,var(--parch-2));box-shadow:inset 0 0 18px #5a40209c,0 6px 20px #000}
+.n-card h2{font:400 26px/1.05 var(--f-display);margin:0 0 8px}
+.n-card p{margin:0 0 6px;font-size:13.5px}.n-card ul{margin:0;padding-left:18px;font-size:13px}.n-card li{margin-bottom:5px}
+.opts{display:grid;gap:6px;margin-top:10px}
+.opt{display:block;text-align:left;padding:7px 10px;min-height:48px;background:linear-gradient(#2a2622,#1d1a17);color:var(--bone);border:1px solid #0b0a09;border-radius:3px;box-shadow:inset 0 1px 0 var(--iron-hi)}
+.opt b{display:block;font:400 16px var(--f-display);color:var(--flame)}.opt small{font-size:12px;color:#b8a98a}
+.n-picked{cursor:pointer}.n-picked .more{margin-left:auto;font:400 22px var(--f-display);color:#5a4020;flex:0 0 auto}
+/* стройка — нижний лист (решено автором 03.12.2026, вариант «Б»; было — окно на весь экран): поле видно сверху; разделы —
+   вкладками, постройки — плитками (значок, название, цена), без абзацев; касание — в руку, лист уходит, описание всплывает
+   подсказкой; зажать или потянуть вверх — постройка едет на поле */
+#build{position:fixed;left:0;right:0;bottom:0;z-index:10;display:none;flex-direction:column;max-width:560px;max-height:62vh;margin:0 auto;
+  background:linear-gradient(#22201c,#141311);border-top:2px solid var(--iron-hi);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px #000c}
+#build.on{display:flex;animation:sheetUp .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* Описание постройки на весь экран (автор 04.12.2026: «при клике на здание из меню — на весь экран описание: что делает и как;
+   читаемо, чтобы понял и десятилетний; открытие анимировать»). Лист раскрывается из плитки, по которой нажали (--ox/--oy). */
+#about{position:fixed;inset:0;z-index:30;display:none;align-items:stretch;justify-content:center;background:#0b0a09cc;backdrop-filter:blur(3px)}
+#about.on{display:flex;animation:abFade .25s ease-out}#about.out{animation:abFade .18s ease-in reverse forwards}
+#about .ab-card{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;overflow:hidden;color:var(--ink);
+  background:url("./ui/parchment.jpg") center/cover no-repeat,radial-gradient(ellipse at 50% 40%,#e4d5b2,var(--parch) 60%,#a88f62);box-shadow:0 0 30px #000;transform-origin:var(--ox,50%) var(--oy,80%)}
+#about.on .ab-card{animation:abOpen .42s cubic-bezier(.2,.9,.25,1.05)}#about.out .ab-card{animation:abOpen .18s ease-in reverse forwards}
+@keyframes abFade{from{opacity:0}to{opacity:1}}
+@keyframes abOpen{from{opacity:0;transform:scale(.25);border-radius:18px}to{opacity:1;transform:none;border-radius:0}}
+#about .ab-scroll{flex:1;overflow-y:auto;padding:22px 26px 18px}   /* пергамент (автор 04.12.2026): тушь по коже, без плашек; лист — ui/parchment.jpg */
+#about .ab-top{display:flex;flex-direction:column;align-items:center;text-align:center;margin:2px 0 4px}
+#about .ab-pic{position:relative;width:min(70vw,250px);aspect-ratio:1;margin:4px 0 2px}
+#about .ab-pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#about .ab-pic img.ico{filter:sepia(.8) saturate(.65) contrast(1.08) brightness(.97)}   /* пока нет чертежа — значок, «отпечатанный» тушью */
+#about.on .ab-pic img{animation:abInk .7s .12s ease-out both}
+@keyframes abInk{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#about h2{margin:0;font:400 34px/1.05 var(--f-display);color:#2b1a0c;letter-spacing:.01em}
+#about .ab-cost{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px;align-items:center;font:600 15px var(--f-ui)}
+#about .ab-cost .n-cost{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:12px;background:#2b1a0ce6;color:var(--bone);font-size:15px}
+#about .ab-cost .n-cost img{width:18px;height:18px}#about .ab-cost .n-cost.lack{color:#ff8a70}
+#about .ab-cost i{font-style:normal;color:#5a4630}
+#about .ab-what{margin:14px 0 2px;font:400 23px/1.3 var(--f-display);color:#2b1a0c;text-align:center}
+#about section{margin-top:16px}
+#about h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:700 13px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:#5e4024}
+#about h3::before{content:"✦";font-size:11px}#about h3::after{content:"";flex:1;border-top:1.5px solid #5e402466}
+#about section.warn h3{color:#8a2414}#about section.warn h3::after{border-top-color:#8a241455}
+#about ul{margin:0;padding-left:20px}#about li::marker{color:#6b4a28}#about li,#about section p{margin:5px 0;font:400 18px/1.45 var(--f-ui);color:#24170b}
+#about.on .ab-what,#about.on section{animation:abUp .4s both}
+#about.on .ab-what{animation-delay:.14s}#about.on section:nth-of-type(1){animation-delay:.2s}#about.on section:nth-of-type(2){animation-delay:.26s}
+#about.on section:nth-of-type(3){animation-delay:.32s}#about.on section:nth-of-type(4){animation-delay:.38s}
+@keyframes abUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#about .ab-btns{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));}
+#about .ab-btns button{flex:1;min-height:54px;border-radius:8px;font:400 21px var(--f-display);border:2px solid #3a2a18;background:#24190f;color:var(--bone)}
+#about .ab-how{margin:16px 2px 0;font:italic 400 16px/1.4 var(--f-ui);color:#5a4630}#about .ab-how b{color:#8a2a22;font-style:normal}
+@media (prefers-reduced-motion:reduce){#about.on,#about.out,#about .ab-card,#about.on .ab-pic img,#about.on .ab-what,#about.on section{animation:none!important}}
+/* смена раздела — страница перелистывается (автор 03.12.2026): новая въезжает с той стороны, куда листали */
+.b-grid.flip-r{animation:bFlipR .28s cubic-bezier(.2,.8,.3,1);transform-origin:0 50%}.b-grid.flip-l{animation:bFlipL .28s cubic-bezier(.2,.8,.3,1);transform-origin:100% 50%}
+@keyframes bFlipR{from{opacity:0;transform:perspective(800px) translateX(40%) rotateY(-30deg)}to{opacity:1;transform:none}}
+@keyframes bFlipL{from{opacity:0;transform:perspective(800px) translateX(-40%) rotateY(30deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#build.on,.b-grid.flip-r,.b-grid.flip-l{animation:none}}
+.b-grip{width:40px;height:4px;margin:6px auto 0;border-radius:2px;background:#4a443b;flex:0 0 auto}
+.b-head{display:flex;align-items:flex-start;gap:6px;padding:4px 6px 6px 8px}
+.b-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;flex:1}   /* разделы — значками в один ряд (автор 04.12.2026: «удобнее, чем текст»); название — в подсказке */
+.b-tab{min-height:48px;padding:2px 4px;display:grid;place-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;border:1px solid #0b0a09;background:linear-gradient(#2e2b27,#1e1c19);color:#b8a98a;font:400 15px var(--f-display);
+  box-shadow:inset 0 1px 0 var(--iron-hi)}
+.b-tab img{height:42px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #000a);opacity:.85}.b-tab[aria-selected="true"] img{opacity:1;transform:scale(1.08)}
+.b-tab[aria-selected="true"]{color:var(--ink);background:radial-gradient(ellipse at 40% 30%,#ddcca6,var(--parch) 60%,var(--parch-2));border-color:#3a2a18;box-shadow:none}
+.b-head .n-x{flex:0 0 auto;min-width:40px;min-height:40px;font-size:17px}
+.b-body{overflow-y:auto;overflow-x:hidden;padding:2px 8px calc(10px + env(safe-area-inset-bottom))}   /* при перелистывании страница въезжает сбоку — без горизонтальной прокрутки */
+.b-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:100px;align-content:start;gap:6px}   /* плитки одной высоты; высота листа — по самому длинному разделу (renderBuild) */
+@media (min-width:480px){.b-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.b-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:6px 3px 5px;min-height:0;overflow:hidden;text-align:center;color:var(--ink);
+  background:radial-gradient(ellipse at 50% 30%,#d9c8a1,var(--parch) 60%,var(--parch-2));border:1px solid #3a2a18;border-radius:4px;box-shadow:inset 0 0 10px #5a40208c;
+  touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.b-card>img{width:40px;height:40px;object-fit:contain;pointer-events:none}
+.b-card b{font:400 14px/1.05 var(--f-display)}
+.b-card .b-pr{display:flex;justify-content:center;flex-wrap:wrap}.b-card .n-cost{margin:0 2px;font-size:11.5px}.b-card .n-cost img{width:13px;height:13px}
+.b-card .b-n{position:absolute;right:4px;top:3px;font:10.5px var(--f-data);color:#5a4020}
+.b-card .b-n.bad{color:#fff;background:#8a1d14;border-radius:7px;padding:0 4px}
+.b-card.lift{transform:scale(1.08);box-shadow:0 0 0 2px #e2b46a,0 8px 18px #000}
+.b-card.poor{background:linear-gradient(#2a2622,#1d1a17);color:#a8997c;border-color:#0b0a09;box-shadow:inset 0 0 10px #000}.b-card.poor>img{filter:grayscale(.7) brightness(.6)}
+.b-card.poor .n-cost{color:#a8997c}.b-card.poor .n-cost.lack{color:#e05a4a}.b-card.poor .b-n{color:#8a7f6a}
+.b-card[aria-pressed="true"]{outline:2px solid var(--flame);outline-offset:-1px;box-shadow:inset 0 0 10px #5a40208c,0 0 12px #e8a94a66}
+/* цена последнего выбранного — значком на его кнопке в углу поля (полосы выбранного под полем больше нет) */
+.fab .fab-last{position:relative}.fab-cost{position:absolute;right:-8px;top:-6px;display:flex;padding:1px 4px;border-radius:9px;background:#141311ee;border:1px solid #4a443b}
+.fab-cost .n-cost{margin:0 1px;color:var(--bone);font-size:11px}.fab-cost .n-cost img{width:12px;height:12px}.fab-cost .n-cost.lack{color:#ff8a70}
+@media (min-width:700px){.n-tile{min-height:76px}.n-tile>img{height:40px}}

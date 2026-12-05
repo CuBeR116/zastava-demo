@@ -1,0 +1,55 @@
+"use strict";
+/* Сохранение партии в IndexedDB и восстановление. */
+
+/* ===================== СОХРАНЕНИЕ =====================
+   Решено автором 05.12.2026 («игра будет сохраняться — партия в 40 минут, лучше сохранять прогресс»; «давай сохранения»).
+   Карту не храним — строим заново по зерну и накладываем изменения: вырубку (run.cut), стены (клетка, вид, уровень, толщина,
+   высота, прочность), постройки (вид, место, уровень, закрыта, флаг, запас склада, прочность клеток), сектора и логова,
+   жителей, героинь, ресурсы, сутки и час. Сохраняем днём: каждый час, перед ночью и когда вкладка уходит в фон; ночь не
+   сохраняется — закрыли посреди боя, ночь начнётся заново с вечера. Конец партии (пала крепость или пройдена) и «Новый
+   забег» — стирают. Хранилище — IndexedDB «zastava», ключ — демо или полная; карта другого размера — сохранение не берём. */
+const SAVE_V = 1, SAVE_KEY = DEMO ? "demo" : "full";
+const idb = (() => { let p = null;
+  const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open("zastava", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("save");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error); }));
+  const tx = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction("save", mode), q = f(t.objectStore("save"));
+    t.oncomplete = () => res(q && q.result);
+    t.onerror = () => rej(t.error); }));
+  return { get: k => tx("readonly", st => st.get(k)), put: (k, v) => tx("readwrite", st => st.put(v, k)), del: k => tx("readwrite", st => st.delete(k)) }; })();
+function syncLairs() { if (!run || !run.sectors || phase !== "day") return; const cnt = run.sectors.map(() => 0), big = run.sectors.map(() => 0);
+  for (let i = 0; i < n; i++) { const q = SECI[i]; if (q > 0 && HP[i] > 0) { cnt[q]++; if (KIND[i]) big[q]++; } }
+  run.sectors.forEach((q, i) => { if (!q.cleared && i) { q.left = cnt[i]; q.bigs = big[i]; } }); }
+function snapshot() { syncLairs(); normStock();
+  const walls = [];
+  for (const c of PALS) if (PALHP[c] > 0 && PALT[c] !== 2) walls.push([c, PALT[c], PTIER[c], PWIDE[c], PHL[c], Math.round(PALHP[c])]);
+  const blds = BLDS.filter(b => !b.gone).map(b => ({ kind: b.kind, x0: b.x0, z0: b.z0, lv: b.lv || 1, closed: !!b.closed, flag: b.expo == null ? b.flag || null : null, stock: b.stock || null, hn: b.hn || 0, tro: b.tro || 0, want: b.want, hired: b.hired, xp: b.xp || 0, hp: b.cells.map(c => Math.round(PALHP[c])) }));
+  const { cut, mined, ...r } = run;
+  return { v: SAVE_V, map: MAPN, at: Date.now(), run: JSON.parse(JSON.stringify(r)), cut: cut || [], mined: mined || [], res: { wood, stone, wheat, meat, copper }, keepLv, dayClock, walls, blds, mages: mages.map(m => ({ E: m.E, max: m.max, kW: m.kW })) }; }
+let saveBusy = false;
+function saveRun() { if (!run || phase !== "day" || saveBusy) return;
+  let S;
+  try { S = snapshot(); } catch (e) { console.warn("сохранение", e); return; }
+  saveBusy = true; idb.put(SAVE_KEY, S).catch(e => console.warn("сохранение", e)).finally(() => { saveBusy = false; }); }
+function saveDel() { idb.del(SAVE_KEY).catch(() => {}); }
+function restoreField(S) {
+  for (const c of S.cut || []) if (FOR[c]) clearForest(c);
+  run.mined = S.mined || [];
+  for (const c of run.mined) if (KT[c] === 1) mineRock(c, true);   // выработанные скалы — как были (06.12.2026)
+  for (const c of run.roads || []) roadCell(c, true);   // дороги — как были
+  for (const o of S.blds || []) { const Sp = SUP[o.kind]; if (!Sp) continue; const B = Sp.size, cells = [];
+    for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) cells.push((o.z0 + j) * GW + o.x0 + i);
+    const b = { kind: o.kind, x0: o.x0, z0: o.z0, size: B, cells, total: cells.length, cd: 0, fed: true, sent: 0, t: 0, got: 0, lost: 0, cut: false, idle: false, down: 0, lv: o.lv, closed: o.closed, flag: o.flag, stock: o.stock || undefined, hn: o.hn, tro: o.tro, want: o.want, hired: o.hired, xp: o.xp || 0 };
+    BLDS.push(b); const id = BLDS.length;
+    cells.forEach((c, k) => { if (FOR[c]) clearForest(c);
+      BID[c] = id;
+      PALT[c] = 2;
+      PTIER[c] = 0;
+      PALHP[c] = o.hp ? o.hp[k] : bHp(b);
+      if (PALHP[c] > 0) PALS.push(c); });
+    for (const c of cells) wallChanged(c); gInit(b); if (!bWorks(b)) b.ruinS = true; }
+  for (const [c, t, tr, wd, hl, hp] of S.walls || []) { PALT[c] = t; PTIER[c] = tr; PWIDE[c] = wd; PHL[c] = hl; PALHP[c] = hp; PALS.push(c); }
+  for (const c of PALS) wallChanged(c); zoneDirty = true; palDirty = true; }
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveRun(); });
+addEventListener("pagehide", () => saveRun());
