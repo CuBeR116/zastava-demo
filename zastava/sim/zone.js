@@ -10,7 +10,7 @@ const ZONE_KEEP = 75, ZONE_K = 0.8;
 let ZONE = new Uint8Array(NC), zoneEdge = [], zoneDirty = true;
 const zoneR = b => SUP.outpost.zone * [1, 1.25, 1.5][bLv(b) - 1];
 function zoneOf(excl) { const Z = new Uint8Array(NC), src = [[CX + 0.5, CZ + 0.5, ZONE_KEEP]];
-  for (const b of BLDS) if (b.kind === "outpost" && !b.gone && b !== excl && bWorks(b)) src.push([b.x0 + b.size / 2, b.z0 + b.size / 2, zoneR(b)]);
+  for (const b of BLDS) if (b.kind === "outpost" && !b.gone && b !== excl && bStands(b)) src.push([b.x0 + b.size / 2, b.z0 + b.size / 2, zoneR(b)]);
   let x0 = GW, x1 = 0, z0 = GH, z1 = 0;
   for (const [x, z, r] of src) { const m = r * 1.4;
     x0 = Math.min(x0, x - m);
@@ -61,7 +61,7 @@ function computeVis() { VIS.fill(0); LIT.fill(0);
     if (v > VIS[c]) VIS[c] = v;
     if (lit && d < lit) LIT[c] = 1; } };
   add(CX + 0.5, CZ + 0.5, 95, 0);
-  for (const b of BLDS) if (!b.gone) add(b.x0 + b.size / 2, b.z0 + b.size / 2, sightOf(b), b.kind === "camp" && bWorks(b) ? campLight(b) : 0);
+  for (const b of BLDS) if (!b.gone) add(b.x0 + b.size / 2, b.z0 + b.size / 2, sightOf(b), b.kind === "camp" && bWorks(b) && !(b.coldT > time) ? campLight(b) : 0);
   for (const c of PALS) if (PALHP[c] > 0 && PALT[c] !== 2) add(c % GW + 0.5, ((c / GW) | 0) + 0.5, 9, 0);
   for (const [x, z] of SQ.spots()) add(x, z, 16, 0);   // отряд в поле видит вокруг себя
   for (let c = 0; c < NC; c++) darkData[(GH - 1 - ((c / GW) | 0)) * GW + (c % GW)] = 255 - VIS[c];

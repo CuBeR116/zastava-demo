@@ -105,7 +105,10 @@ sim: (dt, k) => { for (let j = 0; j < k; j++) step(dt); },   // проверка
     for (const c of heapL) m = Math.max(m, HEAP[c]);
     return { heaps: heapL.length, max: +m.toFixed(2), climbed, heaped: run.heaped || 0, hk: WALL_HK, n }; },
   thin: k => { pending = 0; while (n > k) remove(n - 1); return n; },
-  heat: s => (s && heatTick(s), { k: +heatK.toFixed(2), lim: HEAT_N(), n, pending, max: +Math.max(...HEAT).toFixed(2) }),
+  // метки последних тварей: кучки [x, z, сколько], порог; fly(i) — полёт камеры к кучке i
+  // тревоги со стрелкой: [вид, x, z, сек]
+  alerts: () => ALERTS.map(a => [a.k, Math.round(a.x), Math.round(a.z), +a.t.toFixed(1)]),
+  strays: i => { if (i !== undefined && strayCl[i]) strayFly(strayCl[i].x, strayCl[i].z); return { lim: STRAY_N(), n, pending, cl: strayCl.map(c => [Math.round(c.x), Math.round(c.z), c.m]), cam: [Math.round(tx), Math.round(tz), Math.round(dist)] }; },
   popInfo: b => openInfo(b),
   popClose: () => closeInfo(),
   massPeak: () => { let b = 0, c0 = 0;
@@ -197,7 +200,8 @@ sim: (dt, k) => { for (let j = 0; j < k; j++) step(dt); },   // проверка
     keepHP,
     kills,
     perf,
-    logs: PALS.filter(c => PALHP[c] > 0).length,
+    // размеченная стена тоже в счёт: её строит бригада (sim/crews.js) — обучение демо не ждёт стройки
+    logs: PALS.filter(c => PALHP[c] > 0).length + wallPlanned(),
     wood,
     stone,
     fires: fireList.length,
@@ -240,7 +244,7 @@ sim: (dt, k) => { for (let j = 0; j < k; j++) step(dt); },   // проверка
     BRN[i] = 0;
     kill(i);
     return run.trophies; },   // проверка ловчего двора
-  tvAt: (x, z, big, burn, go) => { if (n >= N) return -1;
+  tvAt: (x, z, big, burn, go, vid) => { if (n >= N) return -1;
     const i = n++;
     X[i] = x;
     Z[i] = z;
@@ -250,7 +254,14 @@ sim: (dt, k) => { for (let j = 0; j < k; j++) step(dt); },   // проверка
     BRN[i] = burn ? 99 : 0;
     SRC[i] = 1;
     ROT[i] = NaN;
+    // вид (VIDY.*.id): здоровье и скорость вида
+    RPX[i] = RTG[i] = NaN; HMUL[i] = 1; HPD[i] = 0; GRP[i] = 255; SECI[i] = -1; FRZ[i] = STN[i] = WET[i] = TARD[i] = 0; CAR[i] = HIT[i] = 0; vidySet(i, vid || 0);
     return i; },   // осмотр текстур тварей
+  /* виды тварей (sim/vidy.js): сколько живых каждого вида, сколько ещё выйдет, гнёзда, горящая стена, подкопы, камни в полёте */
+  vidy: () => { const alive = {}; for (let i = 0; i < n; i++) if (VID[i]) { const k = VKEY[VID[i]]; alive[k] = (alive[k] || 0) + 1; }
+    const left = {}; for (let v = 1; v < VN; v++) if (VLEFT[v]) left[VKEY[v]] = VLEFT[v];
+    return { alive, left, nests: NESTS.map(b => [b.kind, Math.round(b.nest.hp), b.nest.out]), wallFire: wfL.length, dig: digL.length, tun: digL.filter(c => TUN[c]).length, rocks: ROCKS.length }; },
+  vidyRuin: i => vidyRuin(BLDS[i]), raid: () => (computeRaid(), RAD.filter(d => d !== LINF).length),
   mageE: () => mages.map(m => [Math.round(m.E), Math.round(m.max)]),
   drain: k => { for (const m of mages) m.E *= k; },
   tasty: () => tastyOf(),   // проверка святилища и дичи

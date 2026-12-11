@@ -19,7 +19,7 @@ button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
 .n-res img{width:22px;height:22px;flex:0 0 auto}
 @media (max-width:440px){.n-top{gap:4px}.n-top .n-res{font-size:12px;gap:2px}.n-top .n-res img{width:19px;height:19px}}   /* еда — два счётчика (03.12.2026): на узком экране шапка плотнее, чтобы ночью влезли крепость, дерево, камень, пшеница и мясо */
 .n-top .n-res{flex:1 1 auto;justify-content:center}
-.n-res small{font-size:10px;opacity:.55;margin-left:1px}.n-res.lack span{color:#ff8a70}.n-res.full span{color:var(--flame)}
+.n-res small{font-size:10px;opacity:.55;margin-left:1px}.n-res small.short{color:#ff8a70;opacity:1}.n-res.lack span{color:#ff8a70}.n-res.full span{color:var(--flame)}
 .n-res .inc{display:block;font:10px/1.1 var(--f-data);font-style:normal;color:#9ccf7a}.n-res .inc.lim{color:var(--flame)}   /* сколько привезут за сутки: от … до; оранжевым — упёрлось в предел склада */
 .pop-y{font:12px var(--f-data);color:#cfe7b8}
 .b-card .b-y{display:flex;align-items:center;gap:2px;font:10.5px var(--f-data);color:#2f5a1e}.b-card .b-y img{width:12px;height:12px}.b-card.poor .b-y{color:#7f9a6a}
@@ -54,6 +54,7 @@ button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
 .hud{position:absolute;left:9px;top:6px;pointer-events:none;text-shadow:0 1px 0 #000,0 0 8px #000}
 .hud b{display:block;font:400 clamp(24px,7vw,34px)/1 var(--f-display);color:var(--bone)}
 .hud span{display:block;font:12px var(--f-data);color:#b8a98a}
+.hud .sub-ico{height:1.6em;vertical-align:-.5em;margin:0 1px 0 3px}
 .kills{position:absolute;right:8px;top:6px;text-align:right;font:11px/1.35 var(--f-data);color:#b8a98a;pointer-events:none;text-shadow:0 1px 0 #000,0 0 6px #000}
 .kills b{color:var(--bone);font-weight:400}
 .perf{position:absolute;left:8px;bottom:4px;font:9.5px var(--f-data);color:#6b6356;pointer-events:none}
@@ -162,7 +163,7 @@ button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
 #over,#help{position:absolute;inset:0;display:none;place-items:center;background:#0b0a09c8;z-index:3}
 #over.on,#help.on{display:grid}
 /* кнопки над постройкой по касанию: «Улучшить» (цена и прирост) и «Удалить» */
-#pop{position:absolute;z-index:4;display:none;flex-direction:column;align-items:stretch;gap:5px;transform:translate(-50%,-100%);max-width:min(94%,360px)}
+#pop{position:absolute;z-index:7;display:none;flex-direction:column;align-items:stretch;gap:5px;transform:translate(-50%,-100%);max-width:min(94%,360px)}
 #pop.on{display:flex}
 /* меню постройки — появляется и уходит (автор 04.12.2026): вырастает из постройки снизу, кнопки — по очереди */
 #pop{transform-origin:50% 100%}
@@ -213,7 +214,7 @@ button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
 #about{position:fixed;inset:0;z-index:30;display:none;align-items:stretch;justify-content:center;background:#0b0a09cc;backdrop-filter:blur(3px)}
 #about.on{display:flex;animation:abFade .25s ease-out}#about.out{animation:abFade .18s ease-in reverse forwards}
 #about .ab-card{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;overflow:hidden;color:var(--ink);
-  background:url("./ui/parchment.jpg") center/cover no-repeat,radial-gradient(ellipse at 50% 40%,#e4d5b2,var(--parch) 60%,#a88f62);box-shadow:0 0 30px #000;transform-origin:var(--ox,50%) var(--oy,80%)}
+  background:url("../ui/parchment.jpg") center/cover no-repeat,radial-gradient(ellipse at 50% 40%,#e4d5b2,var(--parch) 60%,#a88f62);box-shadow:0 0 30px #000;transform-origin:var(--ox,50%) var(--oy,80%)}
 #about.on .ab-card{animation:abOpen .42s cubic-bezier(.2,.9,.25,1.05)}#about.out .ab-card{animation:abOpen .18s ease-in reverse forwards}
 @keyframes abFade{from{opacity:0}to{opacity:1}}
 @keyframes abOpen{from{opacity:0;transform:scale(.25);border-radius:18px}to{opacity:1;transform:none;border-radius:0}}
@@ -275,3 +276,309 @@ button:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
 .fab .fab-last{position:relative}.fab-cost{position:absolute;right:-8px;top:-6px;display:flex;padding:1px 4px;border-radius:9px;background:#141311ee;border:1px solid #4a443b}
 .fab-cost .n-cost{margin:0 1px;color:var(--bone);font-size:11px}.fab-cost .n-cost img{width:12px;height:12px}.fab-cost .n-cost.lack{color:#ff8a70}
 @media (min-width:700px){.n-tile{min-height:76px}.n-tile>img{height:40px}}
+/* Мастерская своего круга (ui/forma.js, 07.12.2026) — лист во весь экран по образцу панели пробы «Форма — рисунок», железо и пергамент */
+.fab .fab-forma{background:radial-gradient(circle at 38% 32%,#3c5a6e,#1c2a34 70%);border-color:#2f7fb0}.fab .fab-forma span{font:400 24px/1 var(--f-display);color:var(--eter)}
+.fab .fab-forma small{color:#bfe6ff}
+#forma{position:fixed;inset:0;z-index:40;display:none;overflow-y:auto;background:linear-gradient(#1f1e1bf6,#151412f8);color:var(--bone);font:15px/1.3 var(--f-ui);overscroll-behavior:contain}
+#forma.on{display:block}
+/* вариант «Б» (07.12.2026): колонка на всю высоту экрана; холст ужимается на низких экранах, чтобы «Собрать» оставалась видна */
+#forma .fm-in{position:relative;display:flex;flex-direction:column;gap:6px;max-width:460px;min-height:100%;margin:0 auto;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#forma .fm-head{display:flex;align-items:center;gap:6px}
+#forma h3{flex:1;font:400 23px/1.1 var(--f-display);color:var(--parch);margin:0}
+#forma h4{flex:1;font:400 19px/1.1 var(--f-display);color:var(--parch);margin:0}
+#forma .fm-step{color:#9d927e;font-size:13px}
+#forma .fm-note{display:none;margin:0;padding:8px 10px;border-radius:4px;background:#0b0a0980;color:#cdbf9f;font-size:13.5px;line-height:1.35}
+#forma.note .fm-note{display:block}
+#forma button{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:44px;padding:0 10px;border-radius:5px;border:1px solid #0b0a09;
+  background:linear-gradient(#34312c,#1e1c19);box-shadow:inset 0 1px 0 var(--rivet),inset 0 -2px 0 #0008}
+#forma button[aria-pressed="true"]{border-color:var(--flame);color:#fff;background:linear-gradient(#4d4031,#2b241b)}
+#forma button:focus-visible,#forma input:focus-visible,#forma select:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+#forma .fm-ic{width:44px;padding:0;font:400 20px/1 var(--f-display);flex:none}
+#forma .fm-holst{width:min(100%,max(196px,calc(100dvh - 476px)));margin:0 auto}
+#forma .fm-up{text-align:center;color:var(--parch-2);font-size:12px;line-height:1;margin-bottom:3px}
+#forma #fmHolst{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;border-radius:4px;box-shadow:0 0 0 2px #0b0a09,0 6px 16px #000a}
+#forma .fm-tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:2px}
+#forma .fm-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:3px 0}
+#forma .fm-tools small{font-size:10.5px;line-height:1;color:#a89c85}#forma .fm-tools [aria-pressed="true"] small{color:var(--parch)}
+#forma .fm-lab{color:#9d927e;font-size:13px;margin-top:2px}#forma .fm-lab b{color:var(--parch);font-weight:500}
+#forma .fm-mats{display:flex;justify-content:space-between;gap:4px}
+#forma .fm-mats button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:0;border:0;background:none;box-shadow:none}
+#forma .fm-mats i{display:block;width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;border:2px solid #0b0a09;
+  --g:radial-gradient(circle at 40% 34%,color-mix(in srgb,var(--c) 22%,#3a352e),color-mix(in srgb,var(--c) 10%,#14120f) 78%);background:var(--g);background-position:center;background-size:82%,auto;background-repeat:no-repeat;
+  box-shadow:inset 0 2px 5px #0009,0 1px 0 #ffffff14}
+#forma .fm-mats small{font-size:11px;line-height:1;color:#a89c85;white-space:nowrap}
+#forma .fm-mats button[aria-pressed="true"]{background:none}
+#forma .fm-mats [aria-pressed="true"] i{border-color:var(--flame);box-shadow:0 0 0 2px #0b0a09,0 0 10px color-mix(in srgb,var(--flame) 55%,transparent),inset 0 2px 5px #0006}
+#forma .fm-mats [aria-pressed="true"] small{color:var(--parch)}
+#forma .fm-mots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#forma .fm-mots button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:3px 2px;line-height:1.05}
+#forma .fm-mots svg{flex:none;width:20px;height:20px}#forma .fm-mots small{display:block;font-size:11px;color:#9d927e}#forma .fm-mots [aria-pressed="true"] small{color:var(--parch-2)}
+#forma .fm-desc{margin:0;color:#cdbf9f;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+#forma .fm-desc.open{display:block}
+#forma .fm-sls{display:flex;gap:14px}#forma .fm-sls .fm-sl{flex:1;margin:0}
+#forma .fm-sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:14px}#forma .fm-sl output{color:var(--parch)}
+#forma .fm-sl input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--flame)}
+#forma .fm-sl select{grid-column:1/-1;font:inherit;min-height:44px;padding:0 8px;border-radius:5px;border:1px solid var(--iron-hi);background:#1e1c19;color:var(--bone)}
+#forma .fm-gap{flex:1;min-height:2px}
+#forma .fm-chain{display:flex;align-items:center;gap:4px}
+#forma .fm-arr{font-style:normal;color:var(--parch-2);flex:none}
+#forma .fm-tab{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:4px}
+#forma .fm-tab canvas{width:40px;height:40px;border-radius:3px;flex:none}
+#forma .fm-tab span{min-width:0;font:400 18px/1 var(--f-display);color:var(--parch)}#forma .fm-tab small{display:block;font:12px/1.1 var(--f-ui);color:#9d927e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#forma .fm-tab.off canvas{opacity:.28}#forma .fm-tab.off span{opacity:.6}
+#forma .fm-plus{position:absolute;left:4px;width:40px;text-align:center;font:400 28px/40px var(--f-display);color:var(--parch)}
+#forma .fm-dirty{position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--flame);box-shadow:0 0 6px var(--flame)}
+#forma .fm-tab[aria-selected="true"]{border-color:var(--flame);background:linear-gradient(#4d4031,#2b241b)}
+#forma .fm-build{width:100%;min-height:54px;font:400 21px var(--f-display);color:#fff;border-color:#2a0806;background:linear-gradient(var(--seal-hi),var(--seal));box-shadow:inset 0 1px 0 #d2645a,inset 0 -2px 0 #0006}
+#forma .fm-build small{font-size:15px;opacity:.85}
+#forma .fm-build:disabled{opacity:.7;cursor:default;color:var(--bone);border-color:#0b0a09;background:linear-gradient(#4a3f33,#2b241b);box-shadow:inset 0 1px 0 var(--rivet)}
+/* «ещё» — лист снизу поверх нижней половины: заготовки картинками, шаг в цепочке, ранг холста, разбор цены */
+#forma .fm-more{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2;max-width:460px;max-height:72vh;margin:0 auto;overflow-y:auto;flex-direction:column;gap:8px;
+  padding:10px 12px calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--iron-hi);border-radius:10px 10px 0 0;background:linear-gradient(#26241f,#181614);box-shadow:0 -10px 30px #000c}
+#forma.more .fm-more{display:flex}
+#forma .fm-pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#forma .fm-pre button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px}
+#forma .fm-pre canvas{width:48px;height:48px;border-radius:3px}#forma .fm-pre small{font-size:12px;color:#a89c85}
+#forma .fm-chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#forma .fm-chk input{width:20px;height:20px;accent-color:var(--flame)}
+#forma .fm-cost{padding:8px 10px;border-radius:4px;background:var(--parch);color:var(--ink);font-size:13.5px;box-shadow:inset 0 0 22px #8a6f4a70}
+#forma .fm-cost b{font-size:18px}#forma .fm-cost p{margin:4px 0 0}
+
+/* Настройки звука (ui/settings.js, 07.12.2026): шестерёнка справа в шапке и лист с двумя ползунками под шапкой */
+.n-set{min-width:40px;display:inline-flex;align-items:center;justify-content:center}.n-set svg{width:22px;height:22px}
+.n-set[aria-expanded="true"]{border-color:var(--flame);color:#fff}
+#setPanel{position:fixed;right:6px;z-index:35;display:none;width:min(300px,calc(100% - 12px));padding:8px 12px 10px;border-radius:6px;border:1px solid var(--iron-hi);
+  background:linear-gradient(#26241f,#181614);box-shadow:0 10px 30px #000c,inset 0 1px 0 var(--rivet);color:var(--bone);font:15px/1.3 var(--f-ui)}
+#setPanel.on{display:block}
+/* пока лист звука открыт — карточка обучения демо его не закрывает */
+body:has(#setPanel.on) .dm-card,body:has(#setPanel.on) .dm-ring{display:none}
+#setPanel .sp-head{display:flex;align-items:center;justify-content:space-between}#setPanel .sp-head b{font:400 20px var(--f-display);color:var(--parch)}
+#setPanel .sp-x{min-width:40px;min-height:40px;border-radius:5px;border:1px solid #0b0a09;background:linear-gradient(#34312c,#1e1c19);color:var(--bone);font:400 18px var(--f-display)}
+#setPanel .sp-row{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:8px}#setPanel output{color:var(--parch)}
+#setPanel input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--flame)}
+#setPanel small{display:block;margin-top:4px;color:#9d927e;font-size:12px}
+
+/* Размер холста — кнопками в листе «ещё» (07.12.2026) */
+#forma .fm-rank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#forma .fm-rank button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:3px 2px;font:400 16px var(--f-display)}
+#forma .fm-rank small{font:11px var(--f-ui);color:#9d927e}
+#forma .fm-rank [aria-checked="true"]{border-color:var(--flame);color:#fff;background:linear-gradient(#4d4031,#2b241b)}
+/* Собранный круг — из Конструктора, чертится чернилами прямо на холсте (ui/forma-krug.js, 07.12.2026): клетки рисунка бледнеют,
+   линии — stroke-dashoffset до нуля, заливки и надписи проявляются от нуля до своей прозрачности (ключевой кадр только «from»);
+   касание — сразу целиком, ещё касание — назад к рисунку. */
+#forma .fm-holst{position:relative}
+/* клетки рисунка — под листом пергамента, едва видны сквозь него */
+#forma .fk-holst{position:absolute;z-index:2;display:none;cursor:pointer;border-radius:4px;
+  background:radial-gradient(circle at 50% 50%,#dccba4e0,#b8a074e8 75%);box-shadow:inset 0 0 30px #6b4f2a55;animation:fkIn .5s ease both}
+/* потрёпанный лист от Codex: картинка листа целиком, по краям — тёмный холст (клетки рисунка гаснут) */
+#forma .fk-holst.sheet{background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 6px 10px #000a)}
+#forma #fmHolst{transition:opacity .4s ease}#forma #fmHolst.fk-dim{opacity:.12}
+#forma .fk-art svg{mix-blend-mode:multiply}
+#forma .fk-holst.on{display:block}
+#forma .fk-art{position:absolute;top:2%;bottom:19%;left:50%;aspect-ratio:1;translate:-50% 0}
+#forma .fk-art svg{display:block;width:100%;height:100%}
+#forma .fk-cap{position:absolute;left:8px;right:8px;bottom:6px;margin:0;padding:4px 10px;border-radius:4px;text-align:center;font-size:13.5px;line-height:1.3;
+  color:var(--ink);background:#e2d2aee6;box-shadow:0 2px 8px #0005;animation:fkIn .6s ease 3.3s both}
+#forma .fk-cap b{font:400 18px var(--f-display)}#forma .fk-cap small{display:block;font-size:11.5px;color:#6b5636}
+#forma .fk-holst.done .fk-cap{animation:none}
+#forma svg:not(.go) .fk-fade{visibility:hidden}
+#forma svg:not(.go) .fk-fill{fill-opacity:0}
+#forma svg.go .fk-pen{animation:fkPen .9s cubic-bezier(.4,.1,.3,1) var(--fk-d) both}
+#forma svg.go .fk-pen.fk-fill{animation:fkPen .9s cubic-bezier(.4,.1,.3,1) var(--fk-d) both,fkFill .7s ease calc(var(--fk-d) + .6s) both}
+#forma svg.go .fk-fade{animation:fkIn .6s ease var(--fk-d) both}
+#forma .fk-holst.done svg .fk-pen{animation:none;stroke-dashoffset:0!important;stroke-dasharray:none!important}
+#forma .fk-holst.done svg .fk-fade,#forma .fk-holst.done svg .fk-fill{animation:none;visibility:visible}
+@keyframes fkPen{to{stroke-dashoffset:0}}
+@keyframes fkIn{from{opacity:0}}
+@keyframes fkFill{from{fill-opacity:0}}
+@media (prefers-reduced-motion:reduce){#forma svg.go .fk-fade{animation:none}}
+
+/* ===== Стиль А (автор 07.12.2026: «вариант А» — как вся застава; концепт — Арты/Оборона — мастерская UI 2026-12-07/А — как вся
+   застава.png): тёмное кованое железо (ui/forma/iron.webp) с заклёпками, холст в железной раме между двух свечей, инструменты и
+   движения — пергаментные карточки с рисованными значками, вещества — в железных кольцах, ползунок — железный жёлоб с бронзовой
+   ручкой, «Собрать» — сургучная плашка с печатью (ui/forma/seal.webp). Детали — Codex, нарезка — вырезать.py там же. ===== */
+#forma{--riv:radial-gradient(circle at 6px 6px,#a39684 0 1.3px,#3b352e 1.6px 2.6px,transparent 3px),radial-gradient(circle at calc(100% - 6px) 6px,#a39684 0 1.3px,#3b352e 1.6px 2.6px,transparent 3px),
+  radial-gradient(circle at 6px calc(100% - 6px),#a39684 0 1.3px,#3b352e 1.6px 2.6px,transparent 3px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#a39684 0 1.3px,#3b352e 1.6px 2.6px,transparent 3px);
+  background:#15130f url(../ui/forma/iron.webp) 0 0/256px repeat}
+#forma::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,transparent 35%,#000b 100%)}
+#forma .fm-in{position:relative}
+#forma h3{color:#ead8ae;text-shadow:0 2px 0 #000,0 0 12px #000}
+#forma .fm-ic,#forma .sp-x{background:var(--riv),linear-gradient(#3b3732,#1c1a17);border:1px solid #000;box-shadow:inset 0 1px 0 #7a7062,inset 0 -2px 0 #0009,0 2px 4px #000a}
+/* холст — лист на всю ширину экрана, без рамки и свечей (автор 07.12.2026: «лист на всю ширину, свечи по бокам убрать»);
+   на низком экране лист меньше и по центру */
+#forma .fm-holst{--hw:min(calc(100% + 24px),max(196px,calc(100dvh - 466px)));width:var(--hw);margin:0 calc((100% - var(--hw)) / 2);padding:0}
+#forma .fm-up{color:#c9b58c;text-shadow:0 1px 2px #000}
+#forma #fmHolst{border-radius:0;box-shadow:0 10px 18px #000b}
+/* пергаментные карточки: инструменты и движения */
+#forma .fm-tools button,#forma .fm-mots button,#forma .fm-pre button,#forma .fm-rank button{color:#2a1c10;border:1px solid #1a1008;
+  background:url(../ui/parchment.jpg) center/320px,radial-gradient(ellipse at 50% 35%,#e2d2ae,#c7b088 70%);
+  box-shadow:inset 0 0 12px #6b4f2a99,0 2px 0 #000,0 3px 6px #000a}
+#forma .fm-tools button{min-height:52px;gap:0}
+#forma .fm-tools img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #0006)}
+#forma .fm-tools small,#forma .fm-mots small,#forma .fm-pre small,#forma .fm-rank small{color:#4a3520}
+#forma .fm-tools [aria-pressed="true"],#forma .fm-mots [aria-pressed="true"],#forma .fm-rank [aria-checked="true"]{color:#1a0f06;
+  background:url(../ui/parchment.jpg) center/320px,radial-gradient(ellipse at 50% 35%,#efe0bd,#cdb68e 70%);
+  box-shadow:inset 0 0 0 2px var(--flame),inset 0 0 14px #b8862e88,0 0 12px #e8a94a99,0 2px 0 #000}
+#forma .fm-tools [aria-pressed="true"] small,#forma .fm-mots [aria-pressed="true"] small{color:#5a3a12}
+#forma .fm-mots button{min-height:60px;gap:0;padding:2px}
+#forma .fm-mots img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 1px 1px #0006)}
+#forma .fm-mots span{font:400 15px/1.05 var(--f-display);color:inherit}
+#forma .fm-rank button{color:#2a1c10}
+/* вещества — в железных кольцах */
+#forma .fm-mats i{border:3px solid #2e2924;box-shadow:0 0 0 1px #000,inset 0 2px 6px #000b,0 2px 4px #000a}
+#forma .fm-mats small{color:#cdbb94;text-shadow:0 1px 2px #000}
+#forma .fm-mats [aria-pressed="true"] i{border-color:var(--flame);box-shadow:0 0 0 1px #000,0 0 12px #e8a94acc,inset 0 2px 6px #0008}
+/* подпись кисти — тёмная прорезь в железе */
+#forma .fm-lab{padding:3px 8px;border-radius:3px;background:#0b0a09a8;border:1px solid #000;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff12;color:#b9a888}
+#forma .fm-desc{color:#d2c4a4;text-shadow:0 1px 2px #000}
+/* ползунок: железный жёлоб, бронзовая ручка */
+#forma .fm-sl input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:34px}
+#forma .fm-sl input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(#060504,#26221d);border:1px solid #000;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff14}
+#forma .fm-sl input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(#060504,#26221d);border:1px solid #000}
+#forma .fm-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;border:1px solid #2a1a08;
+  background:radial-gradient(circle at 38% 32%,#f2cf86,#b98a3c 45%,#5e3d14 90%);box-shadow:0 2px 4px #000c,inset 0 -2px 2px #0006}
+#forma .fm-sl input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:1px solid #2a1a08;background:radial-gradient(circle at 38% 32%,#f2cf86,#b98a3c 45%,#5e3d14 90%)}
+#forma .fm-sl{color:#d8c9a6;text-shadow:0 1px 2px #000}
+/* «Собрать» — сургучная плашка с печатью */
+#forma .fm-build{min-height:64px;padding:0 10px 0 22%;border:0;border-radius:0;color:#fbe9cc;font:400 22px var(--f-display);text-shadow:0 2px 2px #3a0806,0 0 8px #000;
+  background:url(../ui/forma/seal.webp) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 6px #000c)}
+#forma .fm-build small{color:#f3d9b2}
+#forma .fm-build:disabled{background:url(../ui/forma/seal.webp) center/100% 100% no-repeat;filter:grayscale(.55) brightness(.7) drop-shadow(0 3px 4px #000a);color:#e9dcc6;box-shadow:none;border:0}
+/* лист «ещё» — тоже железо */
+#forma .fm-more{background:var(--riv),#1a1814 url(../ui/forma/iron.webp) 0 0/256px repeat;border-top:2px solid #3b352e;box-shadow:0 -10px 30px #000d,inset 0 1px 0 #6b6356}
+#forma .fm-pre canvas{box-shadow:0 0 0 1px #3a2a18}
+
+/* Комкание листа на «Очистить» (ui/forma.js fCrumple, 07.12.2026): снимок листа сминается в неровный многоугольник и гаснет,
+   комок (значок «очистить») появляется на его месте и улетает вниз-вбок, новый лист проступает сверху вниз. */
+#forma .fm-crumple{position:absolute;z-index:4;pointer-events:none}
+#forma .cr-sheet{position:absolute;inset:0;width:100%;height:100%;animation:crSheet .3s cubic-bezier(.5,0,.8,.4) forwards}
+#forma .cr-ball{position:absolute;left:50%;top:50%;width:46%;translate:-50% -50%;opacity:0;filter:drop-shadow(0 6px 8px #000b);
+  animation:crIn .08s linear .22s forwards,crFly .55s cubic-bezier(.3,.1,.6,1) .28s forwards}
+#forma #fmHolst.cr-new{animation:crNew .45s ease-out .22s both}
+@keyframes crSheet{0%{clip-path:polygon(0 0,50% 0,100% 0,100% 50%,100% 100%,50% 100%,0 100%,0 50%);transform:none;filter:none}
+  55%{clip-path:polygon(10% 14%,52% 3%,92% 12%,97% 55%,84% 94%,44% 97%,6% 84%,2% 42%);transform:scale(.72) rotate(-7deg);filter:brightness(.92) contrast(1.25)}
+  100%{clip-path:polygon(32% 28%,55% 22%,74% 36%,70% 58%,66% 76%,42% 74%,26% 64%,30% 44%);transform:scale(.4) rotate(-22deg);filter:brightness(.75) contrast(1.4);opacity:0}}
+@keyframes crIn{to{opacity:1}}
+@keyframes crFly{0%{transform:translate(0,0) rotate(0) scale(1)}25%{transform:translate(18%,-22%) rotate(70deg) scale(.95)}100%{transform:translate(120%,190%) rotate(300deg) scale(.6);opacity:.2}}
+@keyframes crNew{from{opacity:0;transform:translateY(-10px)}}
+
+/* Книга кругов (ui/forma.js fRenderBook, 07.12.2026: «книга → редактор», в руку до 4): карточки на пергаменте — круг из Конструктора
+   чернилами, имя, что делает, цена; «✓ в руке» — огненная кайма; «＋ Новый круг». Книга и редактор — по очереди (#forma.book). */
+#forma.book .fm-in{display:none}#forma:not(.book) .fm-book{display:none}
+#forma .fm-book{position:relative;display:flex;flex-direction:column;gap:8px;max-width:460px;min-height:100%;margin:0 auto;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
+#forma .fb-sub{margin:0;color:#cdbb94;font-size:13.5px;text-shadow:0 1px 2px #000}#forma .fb-sub b{color:#f0dcae;font-weight:500}
+#forma .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#forma .fb-card{display:flex;flex-direction:column;border-radius:4px;border:1px solid #1a1008;color:#2a1c10;
+  background:url(../ui/parchment.jpg) center/360px,radial-gradient(ellipse at 50% 35%,#e2d2ae,#c7b088 70%);box-shadow:inset 0 0 14px #6b4f2a99,0 2px 0 #000,0 4px 8px #000a}
+#forma .fb-card.hand{box-shadow:inset 0 0 0 2px var(--flame),inset 0 0 14px #b8862e88,0 0 12px #e8a94a88,0 2px 0 #000}
+#forma .fb-card.draft .fb-img{opacity:.85}
+#forma .fb-open{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0;padding:8px 6px 4px;border:0;border-radius:4px 4px 0 0;background:none;box-shadow:none;color:inherit}
+#forma .fb-img{display:block;width:100%;max-width:150px;aspect-ratio:1}
+#forma .fb-img img,#forma .fb-img canvas{display:block;width:100%;height:100%;mix-blend-mode:multiply}
+#forma .fb-open b{margin-top:2px;font:400 17px/1.1 var(--f-display);color:#1f1409;text-align:center}
+#forma .fb-open small{font-size:12px;line-height:1.2;color:#4a3520;text-align:center}#forma .fb-open .fb-cost{color:#6b2a12;font-weight:500}
+#forma .fb-hand{margin:2px 6px 6px;min-height:38px;font-size:14px;color:var(--bone);background:var(--riv),linear-gradient(#3b3732,#1c1a17);border:1px solid #000;
+  box-shadow:inset 0 1px 0 #7a7062,0 1px 2px #000a}
+#forma .fb-hand[aria-pressed="true"]{color:#fff3d6;border-color:var(--flame);background:linear-gradient(#7a5a2a,#4a3416)}
+#forma .fb-new{align-items:center;justify-content:center;gap:4px;min-height:210px;padding:0;font:400 18px var(--f-display);cursor:pointer}
+#forma .fb-new span{font-size:46px;line-height:1;color:#6b4a22}
+#forma .fm-bookops{display:flex;gap:6px}#forma .fm-bookops button{flex:1;background:var(--riv),linear-gradient(#3b3732,#1c1a17);border:1px solid #000;color:var(--bone)}
+#forma #fmName{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* лист жилого района (ui/district.js, 08.12.2026) */
+.cty-title{flex:1;font:400 18px/1.2 var(--f-display);padding:8px 4px 0}
+/* что есть в районе — значок и число (минимум текста, 08.12.2026) */
+.cty-stats{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
+.cty-st{display:inline-flex;align-items:center;gap:2px;padding:3px 9px 3px 4px;border-radius:14px;background:#0003}
+.cty-st img{width:26px;height:26px;object-fit:contain}
+.cty-st img+img{width:18px;height:18px;margin-left:-6px;align-self:flex-end}
+.cty-st b{margin-left:3px;font:600 15px var(--f-data)}
+/* ступени домов в листе района и кнопка «дом на ступень выше» (ui/district.js, 08.12.2026) */
+.cty-tiers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 8px 8px}
+.cty-tier i{font:400 15px var(--f-display);font-style:normal;margin-left:1px}
+.cty-up{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 6px;min-height:40px;padding:4px 10px 4px 5px;border-radius:8px;border:1.5px solid #4a3220;
+  background:linear-gradient(#f0e3c2,#d6c296);color:var(--ink);font:14px var(--f-ui)}
+.cty-up>img{width:28px;height:28px;object-fit:contain}.cty-up b{font:400 17px var(--f-display)}
+.cty-up .gain{display:inline-flex;align-items:center;gap:2px;font:12.5px var(--f-data);color:#2f5a1e}.cty-up .gain img{width:15px;height:15px}
+.cty-up[disabled]{opacity:.6}.cty-up small{font:11px var(--f-ui);color:#8a1d14}
+.cty-up .need{display:inline-flex;align-items:center;gap:2px}.cty-up .need i{display:flex;align-items:center;gap:1px;font-style:normal}.cty-up .need img{width:18px;height:18px}
+.pop-y img{width:15px;height:15px;vertical-align:-3px}
+/* культуры и цепочки (08.12.2026): кружки культуры на плитке фермы и в окне фермы; столбик пива и вина в шапке; закрытая таверна */
+.b-card.crop>img{width:30px;height:30px}
+.b-crops{display:flex;justify-content:center;gap:3px;margin-top:1px}
+.b-crops i{display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #4a3220;background:radial-gradient(circle at 40% 35%,#efe2c0,#cdb98d 80%);opacity:.6}
+.b-crops i[aria-pressed="true"]{opacity:1;border-color:var(--flame);box-shadow:0 0 0 2px #e2b46a}.b-crops img{width:17px;height:17px;pointer-events:none}
+.pop-b.pop-crop{opacity:1;justify-content:center;gap:8px}
+.pc-b{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.5px solid #4a3220;background:radial-gradient(circle at 40% 35%,#efe2c0,#cdb98d 80%);opacity:.65}
+.pc-b[aria-pressed="true"]{opacity:1;border-color:var(--flame);box-shadow:0 0 0 2px #e2b46a}.pc-b img{width:28px;height:28px}
+.pop-crop small{width:auto;font:13px var(--f-data);color:#5a4020}
+/* товары цепочек — кнопка-сундук в шапке и список под ней (ui/hud.js, 08.12.2026) */
+/* погода в шапке (11.12.2026): значок и часы; после дождя, пока земля сохнет, — синяя капля в углу */
+.n-wx{position:relative;display:inline-flex;align-items:center;gap:2px;padding:0 5px;min-width:36px;justify-content:center;font:600 12px var(--f-data);color:var(--bone);cursor:default}
+.n-wx img{width:22px;height:22px}.n-wx b:empty{display:none}
+.n-wx.soon img{opacity:.5}.n-wx.soon b{color:#7fb0e6}   /* событие скоро: бледный значок, часы до него синим */
+.n-wx.wet::after{content:"";position:absolute;right:3px;top:4px;width:6px;height:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fb0e6}
+/* погода поверх экрана (11.12.2026, render/weather.js): над картой, под шапкой и кнопками, касаний не ловит; прозрачность — из кода */
+.wx-scr{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.wx-scr>i{position:absolute;inset:0;visibility:hidden;opacity:0;will-change:opacity}
+.wx-scr b{position:absolute;display:block;will-change:transform}
+/* иней: холст на весь экран, середина прозрачна по --r — мороз набегает к середине */
+.wx-frost canvas{position:absolute;inset:0;width:100%;height:100%}
+.wx-frost{-webkit-mask-image:radial-gradient(ellipse at center,transparent var(--r,62%),#000 calc(var(--r,62%) + 26%));mask-image:radial-gradient(ellipse at center,transparent var(--r,62%),#000 calc(var(--r,62%) + 26%))}
+/* капли на стекле — медленно стекают */
+.wx-drops b{left:0;right:0;top:-768px;height:calc(100% + 768px);background-size:384px 768px;animation:wxSlide 34s linear infinite}
+@keyframes wxSlide{to{transform:translateY(768px)}}
+/* марево жары: тёплая дымка снизу, блик сверху и дрожащие полосы вверх */
+.wx-heat{background:linear-gradient(to top,rgba(255,160,80,.30),rgba(255,190,120,.08) 40%,transparent 65%),radial-gradient(ellipse at 50% -15%,rgba(255,236,190,.38),transparent 60%)}
+.wx-heat b{left:0;right:0;top:0;height:calc(100% + 26px);background:repeating-linear-gradient(to bottom,rgba(255,232,200,0) 0 10px,rgba(255,236,210,.08) 13px,rgba(255,232,200,0) 16px 26px);animation:wxRise 1.8s linear infinite}
+@keyframes wxRise{to{transform:translateY(-26px)}}
+/* песчаная буря: бурая дымка гуще по краям и песчинки вбок */
+.wx-sand{background:radial-gradient(ellipse at center,rgba(186,142,90,.34),rgba(158,110,62,.78))}
+.wx-sand b{top:0;bottom:0;left:-512px;width:calc(100% + 512px);background-size:512px 512px;animation:wxBlow .8s linear infinite}
+@keyframes wxBlow{to{transform:translateX(512px)}}
+.wx-flash{background:#e6ecfa}
+@media (prefers-reduced-motion:reduce){.wx-scr b{animation:none}}
+#goodsPanel .gd-it .inc{margin-left:3px;font-size:10px;color:#e08a6a}#goodsPanel .gd-it .inc img.ic{width:11px;height:11px;vertical-align:-1px}
+.n-goods{min-width:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}.n-goods[hidden]{display:none}
+.n-goods img{width:24px;height:24px}
+/* железо на кнопке списка (09.12.2026): значок, число и ▾ */
+.n-goods.iron{gap:3px;padding:0 7px;font:600 14px var(--f-data);color:var(--bone)}.n-goods.iron img{width:22px;height:22px}
+.n-goods.iron i{font-size:10px;font-style:normal;opacity:.6}.n-goods[aria-expanded="true"]{border-color:var(--flame)}.n-goods.lack{border-color:#c9502f;box-shadow:inset 0 0 0 1px #c9502f}
+#goodsPanel{position:fixed;right:6px;z-index:35;display:none;grid-template-columns:repeat(3,auto);gap:6px 8px;padding:8px 10px;border-radius:6px;border:1px solid var(--iron-hi);
+  background:linear-gradient(#2a2622f2,#1b1916f2);box-shadow:0 8px 22px #000a}
+#goodsPanel.on{display:grid}
+#goodsPanel .gd-it{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:13px;background:#0004;color:var(--bone);font:14px var(--f-data)}
+#goodsPanel .gd-it img{width:24px;height:24px}#goodsPanel .gd-it b{font-weight:600}#goodsPanel .gd-it small{font-size:10px;opacity:.55}
+#goodsPanel .gd-it.zero{opacity:.45}#goodsPanel .gd-it.lack b{color:#ff8a70}
+body:has(#goodsPanel.on) .dm-card,body:has(#goodsPanel.on) .dm-ring{display:none}
+.n-res .inc.neg{color:#ff8a70}
+/* снежинка зимы в приросте дерева — размером с цифры прироста */
+.n-top .n-col .n-res .inc img.ic{width:11px;height:11px;vertical-align:-1px;margin:0 1px 0 0}
+.cty-st.cty-off b{color:#ff8a70}
+/* лист нарисованного района (ui/area.js, 09.12.2026): значок типа в шапке, ряд специальностей, «убрать границу» */
+.ar-ico{width:34px;height:34px;object-fit:contain;align-self:center;margin:6px 0 0 4px}
+.ar-del{min-width:40px;display:inline-flex;align-items:center;justify-content:center;margin-right:6px}.ar-del img{width:24px;height:24px}
+.ar-types{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 8px}
+.ar-t{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #4a3220;background:radial-gradient(circle at 40% 35%,#efe2c0,#cdb98d 80%);opacity:.55}
+.ar-t[aria-checked="true"]{opacity:1;border-color:var(--flame);box-shadow:0 0 0 2px #e2b46a}.ar-t img{width:26px;height:26px;object-fit:contain}.cty-st.cty-off img+img{filter:grayscale(.6)}
+/* лист материала стены и цели улучшения (ui/wall-pick.js, 08.12.2026) */
+.wp-card>svg{width:44px;height:36px;flex:none;pointer-events:none}.wp-card>img{width:46px;height:46px;object-fit:contain;flex:none;pointer-events:none}
+.wp-card .wp-hp{display:flex;align-items:center;gap:2px;font:10.5px var(--f-data);color:#5a4020}.wp-card .wp-hp img{width:13px;height:13px}
+.wp-card[aria-pressed="true"]{box-shadow:0 0 0 2px #e2b46a,inset 0 0 0 1px #e2b46a}
+/* «в дело» — круг днём (ui/tools.js, автор 08.12.2026): кнопка над «кругом»; нажата — жетоны кругов из руки рядом, влево */
+.fab .fab-cast{position:relative}.fab .fab-go{background:radial-gradient(circle at 38% 32%,#3c5a6e,#1c2a34 70%);border-color:#2f7fb0;color:var(--eter)}
+.fab .fab-forma img,.fab .fab-go img{width:36px;height:36px;object-fit:contain;margin-top:-3px}.fab .fab-go small{color:#bfe6ff}
+.fab .fab-go[aria-pressed="true"]{border-color:var(--flame);box-shadow:0 0 0 2px #e8a94a88,0 0 14px #e8a94a88,inset 0 1px 0 var(--rivet)}
+.fab .fab-toks{position:absolute;right:66px;top:2px;display:flex;gap:6px;justify-content:flex-end;width:max-content;max-width:calc(100vw - 96px);pointer-events:none}.fab .fab-toks .n-tok{pointer-events:auto}
+.fab .fab-toks .n-tok{flex:0 1 54px;width:54px;min-width:40px;height:auto;aspect-ratio:1;border-color:var(--tier,#0b0a09)}
+.fab .fab-toks .n-tok[aria-pressed="true"]{border-color:var(--flame)}
+/* значок ресурса в подсказке (смола у кругов, sim/mages.js) — в строку, по высоте текста */
+img.ic{width:1.15em;height:1.15em;vertical-align:-0.2em;margin:0 1px}
+/* загрузка партии по «Продолжить» (main.js): тёмная завеса, в середине крутится печать — кольцо из пергамента с меткой */
+.loadVeil{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#0d0c0bd9;transition:opacity .35s}
+.loadVeil.off{opacity:0;pointer-events:none}
+.loadVeil i{width:54px;height:54px;border-radius:50%;border:5px solid #cdbb9433;border-top-color:var(--parch);border-right-color:var(--parch-2);animation:loadSpin .9s linear infinite}
+@keyframes loadSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loadVeil i{animation-duration:2.4s}}
+/* итог ночи — значки с числом (sim/night.js, endNight); подробности — в подсказке */
+.o-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
+.o-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 5px;border-radius:14px;background:#0000002e;font:15px var(--f-data);color:var(--ink)}
+.o-chip img{width:24px;height:24px}.o-chip small{opacity:.65;font-size:12px}.o-chip.bad{color:#9a2a1c}

@@ -85,7 +85,7 @@ const CSS = `
 .mgl-c.now{outline:2px solid #f1e6c8;outline-offset:1px}.mgl-c.past{opacity:.4}
 .mgl-z{font:12px var(--f-data);color:#8a7f6a;padding:0 4px}
 .mgl-c.n{background:#18223d}.mgl-c.n img.tw{width:18px;height:18px;object-fit:contain}
-.mgn-r.off{opacity:.4;filter:grayscale(.7)}
+.mgn-r.off{opacity:.4;filter:grayscale(.7);pointer-events:auto;cursor:pointer}
 /* Ночь (автор 03.12.2026: «теперь UI для ночи» — по образцу дня): маги — колонкой слева сверху: портрет с настроением,
    этер числом и полосой, вокруг портрета — кольцо сбора круга; этера нет — портрет тусклый; Страж — башней внизу колонки.
    Твари — один счётчик посередине сверху. Круги — ряд круглых жетонов внизу, пауза и скорость — по краям ряда. */
@@ -129,7 +129,18 @@ const CSS = `
   background:radial-gradient(circle at 40% 35%,#e2d2ad,var(--parch) 60%,var(--parch-2));border:1.5px solid #3a2a18;box-shadow:0 2px 5px #000b}   /* острие капли — ровно в точке над зданием (автор 04.12.2026: «иконка ушла налево»): поворот был отдельным rotate — сдвиг вверх поворачивался вместе с каплей и уводил её влево; теперь сдвиг после поворота: центр на 15√2 ≈ 21 px выше точки */
 .yi span img{width:20px;height:20px;rotate:45deg}
 .yi span.off{filter:grayscale(1) brightness(.6);opacity:.7}
+/* не работает — серый с красной меткой (районы, 08.12.2026): метка — отдельным кружком, не серая */
+.yi span.off{filter:none;opacity:1}
+.yi span.off img{filter:grayscale(1) brightness(.6);opacity:.75}
+.yi span.off::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#d0362a;border:1.5px solid #2a0805;rotate:45deg}
+.yi span.dist{width:38px;height:38px;transform:translate(-50%,calc(-50% - 27px)) rotate(-45deg);border-width:2px}
+.yi span.dist img{width:26px;height:26px}
+.yi span.svc{width:26px;height:26px;transform:translate(-50%,calc(-50% - 18px)) rotate(-45deg)}
+.yi span.svc img{width:18px;height:18px}
 /* голодный гарнизон (автор 03.12.2026): над ним — перечёркнутая пшеница, днём и ночью; булавка тёмно-красная */
+.yi span.hg.hgf{background:radial-gradient(circle at 40% 35%,#e8a94a,#a0391c 70%);box-shadow:0 0 12px #ff8a3acc,0 2px 5px #000b;animation:hgFire .5s ease-in-out infinite alternate}
+.yi span.hg.hgf::after{display:none}.yi span.hg.hgx{filter:saturate(.4) brightness(.8);animation:none}
+@keyframes hgFire{to{box-shadow:0 0 20px #ffb04acc,0 2px 5px #000b}}
 .yi span.hg{background:radial-gradient(circle at 40% 35%,#7a2a22,#4a120e 70%);border-color:#1a0806;box-shadow:0 0 8px #c0392b99,0 2px 5px #000b}
 .yi span.hg img{filter:grayscale(.3) brightness(.9)}
 .yi span.hg2{background:radial-gradient(circle at 40% 35%,#3a1410,#120404 70%);animation:hg2 1.1s ease-in-out infinite}   /* вторая голодная ночь — не выйдет */
@@ -516,6 +527,8 @@ export function initUI(G) {
   const SKY = ["#d6bf8c", "#b39765", "#a2633a", "#18223d"], PART4 = [...SLOT_RU, "ночь"];
   const nightOf = (d, i) => (d.night || [])[i] || "wall";
   const actImg = a => a === "wall" ? `<img class="tw" src="./ui/r_tower.webp" alt="">` : `<img src="${artOk["act_" + a] ? ACT_ART(a) : ACT_ICON[a]}" alt="">`;
+  // ночной сон — кровать с луной (жетон отдыха; автор 08.12.2026: «у нас уже есть иконка сна»); лицо на подушке — только «спит без сил»
+  const nightImg = v => actImg(v === "sleep" ? "rest" : v);
 
   function toast(h) {
     clearTimeout(toastT); if (!h) { toastP.classList.remove("on"); return; }
@@ -549,7 +562,7 @@ export function initUI(G) {
       return `<span class="mgl-r"><i class="mgl-a" style="border-color:${m.col};color:${m.col}" title="${m.name} — ${FACE_RU[face]}">${fu ? `<img class="${PF[m.name] || ""}" src="${fu}" alt="${m.name}" onerror="this.replaceWith('${m.name[0]}')">` : m.name[0]}</i>`
       + (d.sleep[i] ? `<span class="mgl-z">спит</span>` : d.plan[i].map((a, k) => `<span class="mgl-c${k === done ? " now" : k < done ? " past" : ""}" title="${SLOT_RU[k]}: ${ACTS[a]}">`
         + (artOk["act_" + a] ? `<img src="${ACT_ART(a)}" alt="">` : `<u style="background:${ACT_COL[a]}"></u>`) + `</span>`).join(""))
-      + `<span class="mgl-c n${done >= 3 ? " now" : ""}" title="ночь: ${NIGHT_RU[nightOf(d, i)]}">${actImg(nightOf(d, i))}</span>` + `</span>`; }).join("");
+      + `<span class="mgl-c n${done >= 3 ? " now" : ""}" title="ночь: ${NIGHT_RU[nightOf(d, i)]}">${nightImg(nightOf(d, i))}</span>` + `</span>`; }).join("");
   }
   const mgn = document.createElement("div"); mgn.className = "mgn"; mgn.setAttribute("aria-label", "Маги: этер и сбор круга"); stage.appendChild(mgn);
   /* ночная колонка: строится раз в ночь (nightMages), каждый кадр HUD — только кольцо, число и полоса (nightTick) */
@@ -557,11 +570,17 @@ export function initUI(G) {
     const hs = G.heroes(), w = G.ward && G.ward();
     mgn.innerHTML = G.mages().map((m, i) => { const h = hs[i] || {}, f = { mood0: h.mood ?? 60, broken: !!h.broken, tire0: h.tire || 0, tireNight: h.tire || 0 },
         face = moodFace(f, false), fu = faceUrl(m.name, face);
-      const off = nightOf(G.day() || {}, i) === "sleep";
-      return `<span class="mgn-r${off ? " off" : ""}" style="--c:${m.col}" title="${m.name}${off ? " — спит" : ""}"><i class="mgn-a">${fu ? `<img class="${PF[m.name] || ""}" src="${fu}" alt="${m.name}">` : `<b>${m.name[0]}</b>`}</i><span class="mgn-e"><b></b><i><u></u></i></span></span>`; }).join("")
+      // спит по плану ночи, пока не разбудили (m.woke, sim/mages.js)
+      const off = nightOf(G.day() || {}, i) === "sleep" && !m.woke;
+      return `<span class="mgn-r${off ? " off" : ""}" style="--c:${m.col}" title="${m.name}${off ? " — спит; коснитесь, чтобы разбудить" : ""}"><i class="mgn-a">${fu ? `<img class="${PF[m.name] || ""}" src="${fu}" alt="${m.name}">` : `<b>${m.name[0]}</b>`}</i><span class="mgn-e"><b></b><i><u></u></i></span></span>`; }).join("")
       + (w ? `<span class="mgn-r ward" title="Страж — бьёт сам, кто ближе к крепости"><i class="mgn-a"><img src="./ui/r_tower.webp" alt="Страж"></i><span class="mgn-e"><b></b><i><u></u></i></span></span>` : "");
     nightTick();
   }
+  /* спящую можно разбудить (автор 09.12.2026): первое касание — подсказка с ценой, второе за 4 с — будит (G.wake) */
+  let wakeI = -1, wakeT = 0;
+  mgn.addEventListener("click", e => { const r = e.target.closest(".mgn-r.off"); if (!r || !G.wake) return;
+    const i = [...mgn.querySelectorAll(".mgn-r")].indexOf(r), again = wakeI === i && performance.now() - wakeT < 4000;
+    wakeI = again ? -1 : i; wakeT = performance.now(); G.wake(i, !again); });
   function nightTick() {
     if (!stage.classList.contains("night-on")) return;
     const rows = mgn.querySelectorAll(".mgn-r"), w = G.ward && G.ward();
@@ -682,7 +701,7 @@ export function initUI(G) {
       const me = k < 3 && (d.withMe || [])[k] === i, why = short ? ` — ${f.why[k - dn] || "мало этера"}` : "", lab = `${PART4[k]}: ${name}${why}${me ? ", с вами ×2" : ""}`;
       const [x, y] = dpt((DSEC[k][0] + DSEC[k][1]) / 2, big ? 0.59 : DTOK);
       return `<button type="button" class="dd-s s${k} a-${a}${past ? " past" : ""}${now ? " now" : ""}${short ? " short" : ""}" data-i="${i}" data-k="${k}" style="${dclip(DSEC[k])}" title="${lab}" aria-label="${lab}"${past || (sleep && k < 3) ? " disabled" : ""}>`
-        + `<span class="dd-t" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${actImg(a)}</span></button>`
+        + `<span class="dd-t" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${k === 3 ? nightImg(a) : actImg(a)}</span></button>`
         + (me || short ? `<span class="dd-t dd-bd" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${me ? `<b class="dd-me">${big ? "×2" : ""}</b>` : ""}${short ? `<b class="dd-no">!</b>` : ""}</span>` : ""); }).join("");   /* в карточке «×2» — точкой без текста (автор 03.12.2026) */   /* метки — поверх, вне сектора: край сектора их не режет */
     const mid = big ? `<span class="dd-mid" title="сейчас: ${dn < 3 ? PART4[dn] : "вечер прошёл, впереди ночь"}"><img src="./ui/part_${Math.min(dn, 3)}.webp" alt=""></span>` : "";   /* кружок текущей части суток (автор 03.12.2026) — рисунок, снятый с сектора */
     return `<div class="dd" data-i="${i}" role="group" aria-label="Дела на сутки — касание: часы крупно">${sec}${mid}</div>`;   /* солнце в центре убрано (автор 03.12.2026) — ось циферблата как есть */
@@ -768,7 +787,7 @@ export function initUI(G) {
     const opt = act => { const on = cur === act && !me, onMe = cur === act && me, tr = act !== "rest";
       return `<div class="dp-r"><button type="button" class="dp-o${on ? " on" : ""}" data-a="${act}"><img src="${artOk["act_" + act] ? ACT_ART(act) : ACT_ICON[act]}" alt="">`
         + `<span><b>${ACTS[act]}</b>${actFx(act, m, i)}</span></button>`
-        + (tr ? `<button type="button" class="dp-me${onMe ? " on" : ""}" data-a="${act}" data-me="1" title="Заниматься вместе: мини-игра «${G.mgFor(act, k)}», от ×0,5 до ×2" aria-label="${ACTS[act]} — с вами, мини-игра до ×2"><small>с вами</small><b>×2</b></button>` : "")
+        + (tr ? `<button type="button" class="dp-me${onMe ? " on" : ""}" data-a="${act}" data-me="1" title="Заниматься вместе: мини-игра «${G.mgFor(act, k, i)}», от ×0,5 до ×2" aria-label="${ACTS[act]} — с вами, мини-игра до ×2"><small>с вами</small><b>×2</b></button>` : "")
         + `</div>`; };
     pick.innerHTML = `<h3>${m.name} · ${SLOT_RU[k]}${other ? `<small>с вами сейчас: ${other}</small>` : ""}</h3>` + opt("rest") + opt("train") + opt("drill")
       + `<div class="dp-f"><button type="button" class="mg-skip" id="dpNo">Отмена</button><button type="button" class="dp-ok" id="dpOk">Принять</button></div>`;
@@ -844,7 +863,7 @@ export function initUI(G) {
     const vial = `<img src="./ui/bars/icon_vial.webp" alt="">`, wt = (t, ok) => `<i class="t${ok ? " ok" : ""}"><img src="./ui/bars/icon_weight.webp" alt="">${t}</i>`;
     const fx = { wall: `<span class="d-fx"><i class="nt">собирает круги</i>${wt(`+${TIRE.night}`)}</span>`,
       sleep: `<span class="d-fx"><i class="e" title="к утру">${vial}+${fmt(sleepGain(f.E, f.max, f.sat))}</i>${wt(`−${TIRE.rest}`, true)}<i class="nt">на поле не выйдет</i></span>` };
-    pick.innerHTML = `<h3>${m.name} · ночь</h3>` + NIGHT_ORDER.map(v => `<div class="dp-r"><button type="button" class="dp-o${cur === v ? " on" : ""}" data-n="${v}">${actImg(v)}<span><b>${v === "wall" ? "На стене" : "Сон"}</b>${fx[v]}</span></button></div>`).join("")
+    pick.innerHTML = `<h3>${m.name} · ночь</h3>` + NIGHT_ORDER.map(v => `<div class="dp-r"><button type="button" class="dp-o${cur === v ? " on" : ""}" data-n="${v}">${nightImg(v)}<span><b>${v === "wall" ? "На стене" : "Сон"}</b>${fx[v]}</span></button></div>`).join("")
       + `<div class="dp-f"><button type="button" class="mg-skip" id="dpNo">Отмена</button><button type="button" class="dp-ok" id="dpOk">Принять</button></div>`;
     let sel = cur; showPick(from, k);
     pick.onclick = e => { const b = e.target.closest(".dp-o");
@@ -885,7 +904,7 @@ export function initUI(G) {
     while (thr.children.length < sides.length) thr.appendChild(document.createElement("span"));
     while (thr.children.length > sides.length) thr.lastChild.remove();
     if (!sides.length) return;
-    const W = stage.clientWidth, H = stage.clientHeight, cx = W / 2, cy = H / 2, per = Math.round(G.N() / sides.length);
+    const W = stage.clientWidth, H = stage.clientHeight, cx = W / 2, cy = H / 2, per = Math.round((G.edgeN ? G.edgeN() : G.N()) / sides.length);   // у края — только те, кто идёт с края (без стай логов)
     const mx = 46, myT = 34, myB = 136;   // снизу — часы и кнопки, туда не ставим
     sides.forEach((s, i) => { const el = thr.children[i], [wx, wz] = G.sidePoint(s); let [x, y, behind] = G.project(wx, wz);
       if (behind) { x = 2 * cx - x; y = 2 * cy - y; }
@@ -896,7 +915,7 @@ export function initUI(G) {
       // слева сверху — колонка магов
       const mr = mgl.getBoundingClientRect(), sr = stage.getBoundingClientRect(), mw = mr.right - sr.left + 30, mh = mr.bottom - sr.top + 14;
       if (mr.width && x < mw && y < mh) { if (y <= myT + 1) x = mw; else y = mh; }
-      const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90, txt = `<i style="transform:rotate(${ang.toFixed(0)}deg)"></i>${fmt(per)}`;
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90, txt = `<i style="transform:rotate(${ang.toFixed(0)}deg)"></i>${(G.sideTxt && G.sideTxt(s)) || (per ? fmt(per) : "")}`;
       if (el.innerHTML !== txt) el.innerHTML = txt;
       el.style.left = x.toFixed(0) + "px"; el.style.top = y.toFixed(0) + "px"; });
   }
@@ -922,6 +941,9 @@ export function initUI(G) {
        (автор 04.12.2026: «запускаю демо — часы крутятся, звука нет»); в демо касание — «Начать» на первой карточке */
     const S = window.zastavaAudio;
     if (S && !S.unlocked()) { if (!introWait) { introWait = true; S.whenUnlocked(() => { introWait = false; dayIntro(); }); } return; }
+    /* открыт выбор «Продолжить партию? / Новая партия» — заставки нет (автор 08.12.2026: «убери часы в начале игры»): после выбора
+       её запускают заново (main.js) — уже с днём и часом партии */
+    if (window.zastavaIntroHold) return;
     introT.forEach(clearTimeout); introT = []; const old = stage.querySelector(".dayin"); if (old) old.remove();
     const n = G.dayN(), big = ($("big") && $("big").textContent) || `день ${n}`, sub = ($("sub") && $("sub").textContent) || "";
     const med = artOk.sun && artOk.moon ? `<img class="ck-med sun" src="${ART.sun}" alt=""><img class="ck-med moon" src="${ART.moon}" alt="">` : artOk.hub ? `<img src="${ART.hub}" alt="">` : "";
@@ -941,7 +963,9 @@ export function initUI(G) {
     at(80, () => el.classList.add("in"));
     at(550, () => SND_("day_intro"));   // звук: 1,8 с часового хода под кручение стрелок, удар колокола — на смене луны солнцем (2,35 с)
     at(600, () => { h.style.transition = "transform 1.8s cubic-bezier(.45,0,.3,1)";
-      h.style.transform = "rotate(420deg)";   /* 6:00 — начало утра, как часы игры (05.12.2026; было «ровно на 3») */
+      /* 6:00 — начало утра, как часы игры (05.12.2026); продолжили сохранённую партию — к её часу (автор 08.12.2026),
+         та же цель, что у часов внизу, в пределах суток после 330° */
+      { const t = clockTarget().hour - (G.dayN() - 1) * 360; h.style.transform = `rotate(${(t < 330 ? t + 360 : t).toFixed(1)}deg)`; }
       m.style.transition = h.style.transition;
       // минутная — те же 1,8 с, три круга и ровно на 12 (автор 03.12.2026: «под конец 12 часов, как и нижние часы»)   // стрелка «пробивает» рассвет и встаёт на треть утра (60° + ⅓ × 80°), а не на границе секторов — там она сливается с линией (автор 03.12.2026)
       m.style.transform = "rotate(1080deg)"; });
@@ -970,7 +994,8 @@ export function initUI(G) {
     placeTick();
     const spots = day && G.prodSpots ? G.prodSpots() : [], seen = new Set();
     for (const s of spots) { seen.add(s.id); let el = yiEl.get(s.id);
-      if (!el) { el = document.createElement("span"); el.innerHTML = `<img src="${s.icon}" alt="">`; yi.appendChild(el); yiEl.set(s.id, el); }
+      // район — крупнее (dist), услуга жилого района на его границе — мельче (svc); 08.12.2026
+      if (!el) { el = document.createElement("span"); el.innerHTML = `<img src="${s.icon}" alt="">`; el.classList.toggle("dist", !!s.dist); el.classList.toggle("svc", !!s.svc); yi.appendChild(el); yiEl.set(s.id, el); }
       if (s.txt != null && el.dataset.t !== String(s.txt)) { el.dataset.t = String(s.txt);
         el.classList.add("lair");
         el.innerHTML = `<img src="${s.icon}" alt=""><b>${s.txt}</b>`; }   // логово: череп и сколько тварей (05.12.2026)
@@ -986,6 +1011,8 @@ export function initUI(G) {
         yi.appendChild(el);
         hgEl.set(s.id, el); }
       el.classList.toggle("hg2", s.sev >= 2); el.title = s.sev >= 2 ? "вторая голодная ночь — не выйдет" : "голоден: ночью всё ×0,7";
+      // проба «пожар»: горит (fire 2) или тушат (fire 1)
+      el.classList.toggle("hgf", !!s.fire); el.classList.toggle("hgx", s.fire === 1); if (s.fire) el.title = s.fire === 1 ? "тушат" : "горит — коснитесь, чтобы тушить";
       const [x, y, behind] = s.scr || G.project(s.x, s.z, s.y);   // scr — над рамкой модели (pinOver в HTML)
       el.style.display = behind ? "none" : ""; el.style.left = x.toFixed(0) + "px"; el.style.top = y.toFixed(0) + "px"; }
     for (const [id, el] of hgEl) if (!hseen.has(id)) { el.remove(); hgEl.delete(id); }
@@ -1014,7 +1041,14 @@ export function initUI(G) {
   const MG_RULE = { "На износ": "Жмите — этер вокруг неё растёт. Засветился жёлтым или красным — не жмите: перебор ранит.",
     "Ведение потока": "Ведите искру по сосудам влево-вправо. Задели стенку — этер утекает впустую.",
     "Сбор на такт": "Жмите, когда огонёк в подсвеченном окне. Чем больше попаданий подряд, тем выше итог.",
-    "Наполни узел": "Держите узел и отпустите, когда этер дойдёт до метки." };
+    "Наполни узел": "Держите узел и отпустите, когда этер дойдёт до метки.",
+    // новые (11.12.2026, prototypes/mg-new/)
+    "Новое русло": "Ведите пальцем русло от запертого сосуда — чем длиннее, тем больше. Не успели — сосуд рвётся.",
+    "Почки сети": "Коснитесь почки, когда золотое кольцо ляжет на неё, — ветвь растёт. Прозевали — засохла.",
+    "Две ладони": "Двумя пальцами тяните сгусток этера, держите ширину в светлом коридоре. Дёрнули — рвётся.",
+    "Начерти круг": "Обведите круг одним движением — ровно, целиком и через узлы.",
+    "Связка узлов": "Одной линией по номерам, от «1». Чужой узел — связка рвётся.",
+    "Знаки по местам": "Смахните знак из ядра к узлу его стихии." };
   const AC = { train: "#5fd0e6", drill: "#e8c45a" };
   let winT = 0;
   function playGame(c, done, at) {   // at — точка, откуда раскрыться (середина часов после «Дальше»); нет — ячейка героини
@@ -1022,7 +1056,7 @@ export function initUI(G) {
     const p = Math.min(2, (G.day() || {}).done || 0);
     win.innerHTML = `<div class="b-head"><span><b>${c.name} · ${ACTS[c.act]}</b><small>доиграйте и нажмите «Закончить» — итог засчитается</small></span><span class="mg-out" id="mgOut"></span>`
       + `<button type="button" class="n-x" id="mgClose" aria-label="Без бонуса — закрыть">✕</button></div>`
-      + `<div class="mg-body"><iframe src="./${encodeURIComponent("Мини-игра — " + c.game)}.html" title="${c.game}"></iframe>`
+      + `<div class="mg-body"><iframe src="./${encodeURIComponent("Мини-игра — " + c.game)}.html#${encodeURIComponent(c.name)}" title="${c.game}"></iframe>`
       + `<button type="button" class="mg-st" id="mgSt" style="--sk:${SKY[p]};--ac:${AC[c.act] || c.col}"><span class="mg-tok">${actImg(c.act)}</span>`
       + `<b>${c.game}</b><small>${c.name} · ${SLOT_RU[p]} · ${ACTS[c.act]} · с вами</small>${MG_RULE[c.game] ? `<p>${MG_RULE[c.game]}</p>` : ""}<i>итог — от ×1 до ×2 на все тренировки сегодня</i><em>Коснитесь, чтобы начать</em></button></div>`;
     $("mgClose").onclick = () => finish(1, false);

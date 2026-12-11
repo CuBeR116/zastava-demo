@@ -48,6 +48,7 @@ function placeSleepers() { n = 0; const R = rng(run.seed + 31 * (run.night + 1))
       BRN[i] = 0;
       SRC[i] = 1;
       ROT[i] = R() * 6.283;
+      if (RPX) { RPX[i] = NaN; GPH[i] = R() * 6.283; }
       SECI[i] = s; } }); }
 function saveSleepers() { if (!run.sectors) return; const cnt = run.sectors.map(() => 0), big = run.sectors.map(() => 0);
   for (let i = 0; i < n; i++) { const s = SECI[i]; if (s > 0 && HP[i] > 0) { cnt[s]++; if (KIND[i]) big[s]++; } }
@@ -73,17 +74,47 @@ const freeSquads = s => { const L = SECS[s], dd = b => Math.hypot(b.x0 - L.x, b.
 function recSquads(q, free) { let need = lairPow(q), k = 0;
   for (const b of free) { if (need <= 0) break; need -= sqPow(b); k++; }
   return Math.max(1, k + (need > 0 ? Math.ceil(need) : 0)); }
-function expoStart(s, k) { const sq = freeSquads(s).slice(0, k); if (!sq.length) return; const L = SECS[s], e = { s, blds: sq };
-  for (const b of sq) { b.expo = s; b.flag = [L.x, L.z]; if (b.sq) { b.sq.path = null; b.sq.t = 0; } }
+/* Сбор перед боем (автор 10.12.2026: «гарнизон, который отправляешь зачищать, — перед тем, как начать сражение, пусть
+   соберутся вместе»): отряды сперва идут к месту сбора — на самом пути от их казарм к логову (по земле обоза, сквозь свои
+   ворота), за EXPO_RALLY.d клеток пути до логова; пока собираются, на тварей не бросаются (b.rally, lib/zastava-squads.js).
+   Все дошли (в EXPO_RALLY.r клеток) или ждут отстающих дольше EXPO_RALLY.wait с — идут на логово вместе. Один отряд — без
+   сбора. Числа — ПРЕДЛОЖЕНО. */
+const EXPO_RALLY = { d: 34, r: 7, wait: 45 };
+function rallyAt(L, sq) { const D = scrI(0, 0x3fffffff);
+  for (let c = 0; c < NC; c++) SPW[c] = cartOk(c) ? 2 : 0;
+  const c0 = L.z * GW + L.x; if (!SPW[c0]) return null;
+  spread(D, [c0], SPW);
+  // от выхода первой казармы — вниз по расстоянию до логова, пока не останется d клеток
+  let c = doorOf(sq[0]); if (c < 0 || D[c] >= 0x3fffffff) return null;
+  for (let guard = 0; D[c] > EXPO_RALLY.d * 10 && guard < 4000; guard++) { let best = c;
+    for (let k = 0; k < 8; k++) { const t = c + NBZ[k] * GW + NBX[k]; if (D[t] < D[best]) best = t; }
+    if (best === c) break; c = best; }
+  return [c % GW, (c / GW) | 0]; }
+function expoStart(s, k) { const sq = freeSquads(s).slice(0, k); if (!sq.length) return; const L = SECS[s], e = { s, blds: sq, t: 0 };
+  e.rally = sq.length > 1 ? rallyAt(L, sq) : null;
+  for (const b of sq) { b.expo = s; b.rally = !!e.rally; b.flag = e.rally ? [...e.rally] : [L.x, L.z]; if (b.sq) { b.sq.path = null; b.sq.t = 0; } }
   expos.push(e);
   SND.play("flag_put");
-  hint(`<b>В поход:</b> ${sq.length} ${sq.length === 1 ? "отряд идёт" : "отряда идут"} к логову — тварей там ${run.sectors[s].left}. Очистят — вернутся; к сумеркам — тоже.`); }
-function expoEnd(e, why) { expos = expos.filter(q => q !== e);
+  hint(e.rally ? `<b>В поход:</b> ${sq.length} отряда собираются у логова — тварей там ${run.sectors[s].left}. Соберутся — пойдут вместе.`
+    : `<b>В поход:</b> ${sq.length === 1 ? "отряд идёт" : `${sq.length} отряда идут`} к логову — тварей там ${run.sectors[s].left}. Очистят — вернутся; к сумеркам — тоже.`); }
+// сбор: все живые отряды у места сбора (или ждали дольше wait) — флаги на логово
+// ждут отстающих не дольше wait с — с той поры, как к месту сбора подошёл первый (дальний поход не обрывает сбор в пути)
+function expoRally(e) { if (!e.rally) return;
+  const live = e.blds.filter(b => !b.gone && bWorks(b) && menOf(b) > 0), at = b => b.sq && Math.hypot(b.sq.x - e.rally[0], b.sq.z - e.rally[1]) <= EXPO_RALLY.r;
+  if (live.some(at)) e.t += 0.5;
+  const met = live.every(at);
+  if (!met && e.t < EXPO_RALLY.wait) return;
+  const L = SECS[e.s]; e.rally = null;
+  for (const b of e.blds) b.rally = false;
+  for (const b of live) { b.flag = [L.x, L.z]; if (b.sq) { b.sq.path = null; b.sq.t = 0; } }
+  SND.play("squad_charge", { at: [L.x, L.z] });
+  hint(`<b>Отряды собрались</b> — вместе на логово.`); }
+function expoEnd(e, why) { expos = expos.filter(q => q !== e); for (const b of e.blds) b.rally = false;
   for (const b of e.blds) if (b.expo === e.s) { b.expo = null; SQ.clearFlag(b); }
   if (why) hint(why); }
 function sleepTick() { for (let i = n - 1; i >= 0; i--) if (HP[i] <= 0) kill(i); }
 function expoTick(dt) { if ((expoT += dt) < 0.5) return; expoT = 0;
-  for (const e of expos.slice()) { let alive = 0; for (let i = 0; i < n; i++) if (SECI[i] === e.s && HP[i] > 0) alive++;
+  for (const e of expos.slice()) { expoRally(e); let alive = 0; for (let i = 0; i < n; i++) if (SECI[i] === e.s && HP[i] > 0) alive++;
     const q = run.sectors[e.s]; q.left = alive;
     if (!alive) { q.cleared = true;
       q.bigs = 0;
@@ -96,13 +127,10 @@ function expoTick(dt) { if ((expoT += dt) < 0.5) return; expoT = 0;
       continue; }
     if ((run.plan.hours || 0) >= DAY_H - 1) expoEnd(e, `<b>Смеркается</b> — отряды возвращаются. В логове осталось ${alive}.`); } }
 function openSector(x, z) { const s = secAt(x, z); if (s < 0) return;
-  if (s === 0) { hint("Здесь ваш сектор — поляна крепости."); return; }
+  /* свой сектор (поляна крепости и очищенные) — касание ничего не открывает и не подсказывает (автор 10.12.2026: «убери клик
+     по своему сектору вообще, он лишний»); открытый лист логова — закрывается */
+  if (s === 0 || run.sectors[s].cleared) { if ($("secSheet").classList.contains("on")) closeSector(); return; }
   const q = run.sectors[s]; secSel = s;
-  if (q.cleared) { closeSector();
-    secSel = s;
-    hint("<b>Сектор очищен</b> — здесь можно ставить аванпост.");
-    setTimeout(() => { if (secSel === s) secSel = -1; }, 2500);
-    return; }
   const free = freeSquads(s), rec = recSquads(q, free); let k = Math.min(rec, Math.max(1, free.length));
   /* Лист — пергамент (вариант А, автор 06.12.2026): крестик вместо «Закрыть»; схема сектора тушью (render/sketch.js,
      автор: «кликают на сектор — открывается пергамент со всей краткой информацией и схемой»); три плашки — твари, особые

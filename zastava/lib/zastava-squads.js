@@ -76,7 +76,8 @@ export function initSquads(G) {
         /* в походе — всё логово, где бы ни были его твари: ближайшая к отряду (06.12.2026: щитоносцы отжимают тварей, и
            при поиске до 5 м от флага выдавленные за край так и оставались — логово не очищалось, отряды стояли до сумерек) */
         if (cr && b.expo != null) { fd = Infinity;
-          if (Math.hypot(sq.x - an[0], sq.z - an[1]) > EXPO_NEAR) cr = null; }   // ещё в пути — к флагу, твари — у логова
+          // ещё в пути — к флагу, твари — у логова; собираются перед боем (b.rally, sim/sectors.js) — тоже только к флагу
+          if (b.rally || Math.hypot(sq.x - an[0], sq.z - an[1]) > EXPO_NEAR) cr = null; }
         if (cr && b.expo != null) {
           for (let i = 0; i < cr.n; i++) { if (cr.HP[i] <= 0 || i === sq.skip || cr.SECI[i] !== b.expo) continue;
             const dx = cr.X[i] - sq.x, dz = cr.Z[i] - sq.z, d = dx * dx + dz * dz;

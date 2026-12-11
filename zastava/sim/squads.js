@@ -16,11 +16,13 @@ function guards(dt) { let t = 0;
       const o = sqOut(b), cx = o ? b.sq.x : b.x0 + b.size / 2, cz = o ? b.sq.z : b.z0 + b.size / 2, C = (o ? 1.5 : b.size / 2) + (S.hold || 2.5), C2 = C * C;
       let near = 0;   // твари вплотную ранят бойцов
       for (let i = 0; i < n; i++) { const dx = X[i] - cx, dz = Z[i] - cz;
-        if (dx * dx + dz * dz < C2 && HP[i] > 0 && !(o ? walledPt(cx, cz, X[i], Z[i]) : walledOff(b, X[i], Z[i]))) near += KIND[i] ? 4 : 1; }
-      if (near && b.ghp > 0) { const m0 = menOf(b);
+        if (dx * dx + dz * dz < C2 && HP[i] > 0 && !(o ? walledPt(cx, cz, X[i], Z[i]) : walledOff(b, X[i], Z[i]))) near += VIMM[VID[i]] & 2 ? 0 : KIND[i] ? 4 : VID[i] === 12 ? VIDY.frost.bite : 1; }
+      // стрелок на вышке (perch) недосягаем: твари грызут саму вышку, не его
+      // лучники на целой башне на стене — тоже недосягаемы (sim/towers.js)
+      if (near && b.ghp > 0 && !S.perch && !(b.kind === "archer" && towerUp(b))) { const m0 = menOf(b);
         b.ghp = Math.max(0, b.ghp - near * BITE * 0.25 * (S.armor || 1) * forgeK(b));   // кузница рядом — броня
         const m1 = menOf(b);
-        if (m1 < m0) { SND.play("man_down", { at: [cx, cz] }); popLose(m0 - m1, "guard"); b.hired = Math.max(0, (b.hired || 0) - (m0 - m1)); }   // павший — нанятый меньше
+        if (m1 < m0) { logGuard(b, "укус", m0, m1); SND.play("man_down", { at: [cx, cz] }); popLose(m0 - m1, "guard"); b.hired = Math.max(0, (b.hired || 0) - (m0 - m1)); }   // павший — нанятый меньше
         SA.fight += near; } }   // боец пал — железо о землю
     /* Пополнение (автор 04.12.2026: «гарнизон спавнит защитников, пока здание цело; умер — на респавн 10 секунд, пока здание
        не разрушено»): боец пал — через RESPAWN с из здания выходит новый, с полным здоровьем; по одному. Здание разрушено
@@ -32,28 +34,38 @@ function guards(dt) { let t = 0;
     if (b.kind === "infirmary") continue; }
   for (const b of BLDS) { if (b.kind !== "infirmary" || b.gone || !bWorks(b) || !hungerK(b)) continue;
     const cx = b.x0 + b.size / 2, cz = b.z0 + b.size / 2, R2 = SUP.infirmary.reach ** 2;   // лазарет лечит бойцов рядом
-    for (const o of BLDS) if (SUP[o.kind].men && !o.gone && o.ghp > 0 && o.ghp < o.gmax && (o.x0 + o.size / 2 - cx) ** 2 + (o.z0 + o.size / 2 - cz) ** 2 < R2) { o.ghp = Math.min(o.gmax, o.ghp + SUP.infirmary.heal * lvMul(b) * hungerK(b) * dt);
+    // и весь свой военный район (08.12.2026, sim/districts.js); с травами на складе — быстрее (herbK, sim/coins.js)
+    for (const o of BLDS) if (SUP[o.kind].men && !o.gone && o.ghp > 0 && o.ghp < o.gmax && ((o.x0 + o.size / 2 - cx) ** 2 + (o.z0 + o.size / 2 - cz) ** 2 < R2 || sameMil(b, o))) { o.ghp = Math.min(o.gmax, o.ghp + SUP.infirmary.heal * lvMul(b) * hungerK(b) * herbK() * dt);
       o.healT = 0.5; } }
   for (const b of BLDS) { const S = SUP[b.kind];
     if (b.alertT > 0) b.alertT -= dt;
     // вторая голодная ночь — не выходит
     if (b.gone || !S.men || !bWorks(b) || !(b.ghp > 0) || !hungerK(b) || (b.cd -= dt * (b.alertT > 0 ? 1.33 : 1)) > 0) continue;
     const men = menOf(b), share = men / S.men, hk = hungerK(b), pw = lvMul(b) * hk * RANK.dmg[rankOf(b)];   // первая голодная ночь — всё ×0,7: урон, частота, дальность
-    const o = sqOut(b), cx = o ? b.sq.x : b.x0 + b.size / 2, cz = o ? b.sq.z : b.z0 + b.size / 2, R = (o ? sqReach(b) : rangeOf(b)) * hk, R2 = R * R;
+    // лучники на башне на стене стреляют с её площадки и дальше (sim/towers.js)
+    const tp = b.kind === "archer" ? towerUp(b) : null;
+    const o = sqOut(b), cx = tp ? tp.x0 + tp.size / 2 : o ? b.sq.x : b.x0 + b.size / 2, cz = tp ? tp.z0 + tp.size / 2 : o ? b.sq.z : b.z0 + b.size / 2, R = (o ? sqReach(b) : rangeOf(b) * (tp ? towerReachK(tp) : 1)) * hk, R2 = R * R;
     let best = -1, bd = R2;
+    /* цель по виду (sim/vidy.js): летучих бьют только стрелки (вышка, лучники); этероеда башня стихий не берёт (круг гаснет);
+       скрытную во тьме стрелки и башни не видят */
+    const shoot = b.kind === "tower" || b.kind === "archer", elem = b.kind === "fire" || b.kind === "earth";
     for (let i = 0; i < n; i++) { const dx = X[i] - cx, dz = Z[i] - cz, d = dx * dx + dz * dz;
-      if (d < bd && HP[i] > 0 && !(o && walledPt(cx, cz, X[i], Z[i]))) { bd = d; best = i; } }
+      if (d < bd && HP[i] > 0 && !(o && walledPt(cx, cz, X[i], Z[i]))) { const v = VID[i];
+        if (v && ((v === 7 && !shoot) || (v === 8 && elem) || ((shoot || elem) && !vSeen(i, (Z[i] | 0) * GW + (X[i] | 0))))) continue;
+        bd = d; best = i; } }
     if (b.kind === "shield") { b.cd = S.every / hk;
       const C = (o ? 1.5 : b.size / 2) + S.hold * share * hk;   // щитоносцы: живая стена — твари в круге отжаты к его краю
       for (let i = 0; i < n; i++) { const dx = X[i] - cx, dz = Z[i] - cz, d = Math.hypot(dx, dz);
-        if (d < C && d > 0.01) { const nx = cx + dx / d * C, nz = cz + dz / d * C, c = (nz | 0) * GW + (nx | 0);
+        if (d < C && d > 0.01 && !(VIMM[VID[i]] & 2)) { const nx = cx + dx / d * C, nz = cz + dz / d * C, c = (nz | 0) * GW + (nx | 0);
           if (c >= 0 && c < NC && PASS[c] && !PALHP[c]) { X[i] = nx; Z[i] = nz; } } }
       continue; }
     if (b.kind === "ice" || b.kind === "air") { b.cd = S.every / pw; let hit = 0;   // лёд — замедляет всех в круге, ветер — отбрасывает
-      for (let i = 0; i < n; i++) { const dx = X[i] - cx, dz = Z[i] - cz, d2 = dx * dx + dz * dz; if (d2 >= R2 || HP[i] <= 0) continue; hit++;
+      for (let i = 0; i < n; i++) { const dx = X[i] - cx, dz = Z[i] - cz, d2 = dx * dx + dz * dz; if (d2 >= R2 || HP[i] <= 0 || VIMM[VID[i]] & 1 || (b.kind === "ice" && VID[i] === 13)) continue; hit++;
+        // мокрые — ко льду слабы (VIDY.wet.ice)
+        const wk = b.kind === "ice" && VID[i] === 2 ? VIDY.wet.ice : 1;
         if (b.kind === "ice") { const lo = CM * (KIND[i] ? BIG_SPD : T_SPD[0]) * 0.35;
-          SPD[i] = Math.max(lo, SPD[i] * (1 - 0.4 * hk));
-          HP[i] -= 3 * pw;
+          SPD[i] = Math.max(lo / wk, SPD[i] * (1 - Math.min(0.8, 0.4 * hk * wk)));
+          HP[i] -= 3 * pw * wk;
           SRC[i] = 9;
           if (Math.random() < 0.04) debris(X[i], 1, Z[i], 0, 3, 0, 0.4, 0.6, L3(170, 220, 255)); }
         else { const d = Math.sqrt(d2) || 1, k = S.push * pw, nx = X[i] + dx / d * k, nz = Z[i] + dz / d * k, c = (nz | 0) * GW + (nx | 0);
@@ -78,7 +90,7 @@ function guards(dt) { let t = 0;
       for (let i = 0; i < n && tg.length < men; i++) { const dx = X[i] - cx, dz = Z[i] - cz;
         if (i !== best && dx * dx + dz * dz < R2 && HP[i] > 0 && Math.random() < 0.3) tg.push(i); }   // лучники: по стреле на бойца
       SND.play("volley", { at: [cx, cz] });
-      for (const i of tg) launch({ x: cx, z: cz, y: 4 }, { kind: "pierce", hp: S.arrow * pw, v: 50 }, X[i], Z[i], 8);
+      for (const i of tg) launch({ x: cx, z: cz, y: tp ? 9 : 4 }, { kind: "pierce", hp: S.arrow * pw, v: 50 }, X[i], Z[i], 8);
       continue; }
     if (b.kind === "fire" || b.kind === "earth") { const sp = LIB[b.kind === "fire" ? "Огненный шар" : "Каменный шип"];
       if (sp) launch({ x: cx, z: cz, y: 12 }, b.kind === "earth" ? { ...sp, hp: sp.hp * pw } : hk < 1 ? { ...sp, hp: sp.hp * hk } : sp, X[best], Z[best], 9);

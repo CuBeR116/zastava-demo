@@ -16,7 +16,9 @@
    SND.focus(true|false)            // мини-игра открыта: застава снаружи и музыка затихают, петли «mg_…» и набор mg — в полный голос;
                                     // focus(false) гасит все петли «mg_…» (игра в iframe зовёт window.parent.zastavaAudio)
    SND.loopVol(key, name, v, { rate })   // rate — тон петли (плавно), для налива и давления в мини-играх
-   Выключить: ?music-off=1, ?sfx-off=1 в адресе или SND.setMuted({ music, sfx }) — запоминается на устройстве. */
+   Выключить: ?music-off=1, ?sfx-off=1 в адресе или SND.setMuted({ music, sfx }) — запоминается на устройстве.
+   Громкость (автор 07.12.2026: «регулятор громкости музыки и эффектов, иконка настроек справа сверху» — ui/settings.js):
+   SND.setVolume({ music, sfx }) 0…1, запоминается на устройстве; 0 — то же, что выключить, больше 0 — включает. */
 
 const QS = new URLSearchParams(location.search);
 const LS = (k, v) => { try { if (v !== undefined) { if (v) localStorage.setItem(k, "1"); else localStorage.removeItem(k); }
@@ -24,6 +26,8 @@ const LS = (k, v) => { try { if (v !== undefined) { if (v) localStorage.setItem(
 const dbGain = db => Math.pow(10, db / 20);
 
 /* Частота и число голосов (строки списка с пометкой «лимит»): gap — не чаще раза в gap с, max — одновременно. */
+/* hail — град стража: не чаще раза в 2,2 с и по одному (было 0,4 с и по два — звук в 1,6 с шёл сплошным гулом; автор
+   10.12.2026: «атаки стража начинают раздражать по звуку») */
 const LIMIT = {
   wall_put: [0.07, 3], gate_put: [0.1, 2], wall_up_stone: [0.09, 3], wall_up_hewn: [0.09, 3], wall_up_iron: [0.09, 3],
   erase_wood: [0.07, 3], erase_stone: [0.07, 3], lack: [0.5, 1], bad_spot: [0.4, 1], res_wood: [0.12, 4], res_stone: [0.12, 4],
@@ -31,7 +35,7 @@ const LIMIT = {
   burn_die: [0.1, 3], pierce_hit: [0.05, 3], hut_hit: [0.15, 3], spear_hit: [0.15, 3], spear_big: [0.3, 2], bolt: [0.12, 3],
   bolt_hit: [0.08, 3], volley: [0.3, 2], wall_break_wood: [0.12, 3], wall_break_stone: [0.12, 3], wall_break_iron: [0.15, 2],
   keep_stones: [0.3, 2], fire_boom: [0.06, 4], tower_fire: [0.3, 2], tower_earth: [0.3, 2], frost_pulse: [0.5, 1], gust: [0.5, 1],
-  man_down: [0.3, 2], cast_fail: [0.5, 1], hail: [0.4, 2], beat_hit: [0.05, 2], strain_push: [0.05, 2], horde_howl: [1.0, 2],
+  man_down: [0.3, 2], cast_fail: [0.5, 1], hail: [2.2, 1], beat_hit: [0.05, 2], strain_push: [0.05, 2], horde_howl: [1.0, 2],
   camp_horn: [3, 1], cart_go: [0.5, 1], cart_break: [0.3, 2], bld_ruin: [0.4, 2], trophy_fang: [0.2, 2], squad_charge: [0.6, 2],
   speed: [0.05, 1], token: [0.05, 1], page: [0.05, 2], pen: [0.05, 2] };
 const DEF_LIMIT = [0.03, 4], MAX_VOICES = 16;
@@ -39,7 +43,16 @@ const DEF_LIMIT = [0.03, 4], MAX_VOICES = 16;
 export function initAudio({ base = "./audio/game/", rate = 32000 } = {}) {
   let ac = null, master, sfxBus, musBus, pauseF, map = null;
   const sets = new Map(), last = new Map(), voices = [], loops = new Map(), pend = new Map();
-  let muteMus = QS.get("music-off") === "1" || LS("zastava-music-off"), muteSfx = QS.get("sfx-off") === "1" || LS("zastava-sfx-off");
+  /* ?music-off и ?sfx-off выключают и без «=1» (автор 07.12.2026: «music off, sfx off ставлю — всё равно играет»: в адресе было
+     без значения); «=0» — не выключать */
+  const offQ = k => QS.has(k) && QS.get(k) !== "0";
+  let muteMus = offQ("music-off") || LS("zastava-music-off"), muteSfx = offQ("sfx-off") || LS("zastava-sfx-off");
+  const LSV = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : Math.max(0, Math.min(1, +v)); } catch (e) { return d; } };
+  let volMus = LSV("zastava-music-vol", 1), volSfx = LSV("zastava-sfx-vol", 1), pausedA = false, stingOn = false;
+  /* уровень шин: музыка — 0,8 (пауза 0,4, мини-игра 0,25, под заставкой 0,35), звуки — 1 (пауза 0,5); × громкость; выключено — 0 */
+  const musLv = () => muteMus ? 0 : volMus * (stingOn ? 0.35 : pausedA ? 0.4 : focus ? 0.25 : 0.8);
+  const sfxLv = () => muteSfx ? 0 : volSfx * (pausedA ? 0.5 : 1);
+  const busTo = tc => { if (!ac) return; musBus.gain.setTargetAtTime(musLv(), ac.currentTime, tc); sfxBus.gain.setTargetAtTime(sfxLv(), ac.currentTime, tc); };
   const L = { x: 0, z: 0, dist: 500 };
   // карту — всегда сверять с сервером (дёшево: 304); наборы и музыка — с меткой версии ?v= (build_sprites.py)
   const ready = fetch(base + "sprites.json", { cache: "no-cache" }).then(r => r.json()).then(j => (map = j)).catch(e => { console.warn("звуки: нет sprites.json", e); });
@@ -50,8 +63,8 @@ export function initAudio({ base = "./audio/game/", rate = 32000 } = {}) {
     try { ac = new C({ sampleRate: rate }); } catch (e) { ac = new C(); }   // 32 кГц — вдвое меньше памяти; телефону хватает
     master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
     pauseF = ac.createBiquadFilter(); pauseF.type = "lowpass"; pauseF.frequency.value = 20000; pauseF.connect(master);
-    sfxBus = ac.createGain(); sfxBus.gain.value = muteSfx ? 0 : 1; sfxBus.connect(pauseF);
-    musBus = ac.createGain(); musBus.gain.value = muteMus ? 0 : 0.8; musBus.connect(master);
+    sfxBus = ac.createGain(); sfxBus.gain.value = sfxLv(); sfxBus.connect(pauseF);
+    musBus = ac.createGain(); musBus.gain.value = musLv(); musBus.connect(master);
     return ac;
   }
   /* Браузер даёт звук только после касания. Дневной набор грузим и раскодируем сразу (это можно и до касания), чтобы к
@@ -214,11 +227,11 @@ export function initAudio({ base = "./audio/game/", rate = 32000 } = {}) {
     if (muteMus || !map || !ctx()) return; const M = map.music[name]; if (!M) return;
     const el = new Audio(base + M.file);
     const src = ac.createMediaElementSource(el), g = ac.createGain();
-    g.gain.value = dbGain(M.vol + 10);
+    g.gain.value = dbGain(M.vol + 10) * volMus;
     src.connect(g);
     g.connect(master);
-    const t = ac.currentTime; musBus.gain.setTargetAtTime(muteMus ? 0 : 0.35, t, 0.2); el.play().catch(() => {});
-    el.onended = () => { musBus.gain.setTargetAtTime(muteMus ? 0 : 0.8, ac.currentTime, 1.0); src.disconnect(); };
+    stingOn = true; busTo(0.2); el.play().catch(() => {});
+    el.onended = () => { stingOn = false; busTo(1.0); src.disconnect(); };
   }
 
   /* Ветер (04.12.2026): синтез, не запись — идёт за порывом кадра (SND.wind(0…1)); от той же силы качаются трава и кроны.
@@ -253,22 +266,33 @@ export function initAudio({ base = "./audio/game/", rate = 32000 } = {}) {
   function setFocus(on) {
     focus = !!on; setReady("mg"); if (!ac) return; const t = ac.currentTime;
     for (const [k, L0] of loops) { if (!on && k.startsWith("mg_")) loopVol(k, null, 0, { fade: 0.4 }); else L0.g.gain.setTargetAtTime(L0.base * Math.max(0, Math.min(1.5, L0.v)) * focusK(k), t, 0.5); }
-    musBus.gain.setTargetAtTime(muteMus ? 0 : on ? 0.25 : 0.8, t, 0.6);
+    busTo(0.6);
   }
   function pause(on) {
     if (!ac) return; const t = ac.currentTime;
-    pauseF.frequency.setTargetAtTime(on ? 500 : 20000, t, 0.15); sfxBus.gain.setTargetAtTime(muteSfx ? 0 : on ? 0.5 : 1, t, 0.15);
-    musBus.gain.setTargetAtTime(muteMus ? 0 : on ? 0.4 : focus ? 0.25 : 0.8, t, 0.3);
+    pausedA = !!on; pauseF.frequency.setTargetAtTime(on ? 500 : 20000, t, 0.15); busTo(0.2);
   }
   function setMuted({ music: m, sfx: s } = {}) {
     if (m !== undefined) { muteMus = !!m;
       LS("zastava-music-off", muteMus);
       if (!muteMus) cur = null; }   // включили — следующий тик игры закажет трек заново
     if (s !== undefined) { muteSfx = !!s; LS("zastava-sfx-off", muteSfx); if (muteSfx) stopLoops(0.2); }
-    if (ac) { musBus.gain.setTargetAtTime(muteMus ? 0 : 0.8, ac.currentTime, 0.2);
-      sfxBus.gain.setTargetAtTime(muteSfx ? 0 : 1, ac.currentTime, 0.2); }
+    /* включили, а громкость была в нуле — вернуть полную */
+    if (m === false && volMus <= 0.001) { volMus = 1; try { localStorage.removeItem("zastava-music-vol"); } catch (e) {} }
+    if (s === false && volSfx <= 0.001) { volSfx = 1; try { localStorage.removeItem("zastava-sfx-vol"); } catch (e) {} }
+    busTo(0.2);
   }
-  const SND = { play, many, loopVol, stopLoops, music, night: nightOn, layer, sting, pause, setMuted, loadSet, wind, focus: setFocus,
+  /* громкость 0…1: 0 — выключить (музыку тогда и не грузим), больше 0 — включить и поставить уровень */
+  function setVolume({ music: m, sfx: s } = {}) {
+    const keep = (k, v) => { try { localStorage.setItem(k, String(Math.round(v * 100) / 100)); } catch (e) {} };
+    if (m !== undefined) { const v = Math.max(0, Math.min(1, +m || 0));
+      if (v <= 0.001) setMuted({ music: true }); else { volMus = v; keep("zastava-music-vol", v); if (muteMus) setMuted({ music: false }); } }
+    if (s !== undefined) { const v = Math.max(0, Math.min(1, +s || 0));
+      if (v <= 0.001) setMuted({ sfx: true }); else { volSfx = v; keep("zastava-sfx-vol", v); if (muteSfx) setMuted({ sfx: false }); } }
+    busTo(0.1);
+  }
+  const SND = { play, many, loopVol, stopLoops, music, night: nightOn, layer, sting, pause, setMuted, setVolume, loadSet, wind, focus: setFocus,
+    volume: () => ({ music: muteMus ? 0 : volMus, sfx: muteSfx ? 0 : volSfx }),
     listener: (x, z, d) => { L.x = x;
       L.z = z;
       L.dist = d; }, unlocked, whenUnlocked: fn => { waiters.push(fn);

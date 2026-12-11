@@ -2,7 +2,10 @@
 /* Поля пути: орда к крепости (обычная и загонная), приманка, обозы и склады; пересчёт по кадрам. */
 
 const NBX = [1, -1, 0, 0, 1, 1, -1, -1], NBZ = [0, 0, 1, -1, 1, -1, 1, -1], NBW = [10, 10, 10, 10, 14, 14, 14, 14], RX = new Int8Array(NC), RZ = new Int8Array(NC);
-const BKT = Array.from({ length: BK }, () => []);
+/* Очереди поля пути: у пересчёта по кадрам (startJob, D2) — свои (10.12.2026, зависание: «пока улучшал домики жителей»).
+   Были общие: задание ночи или каменоломни шло по кадрам, а мгновенный пересчёт между кадрами (стройка, улучшение)
+   опустошал его очереди — задание при следующем шаге крутилось без конца (pend > 0, а очереди пусты). */
+const BKT_SYNC = Array.from({ length: BK }, () => []), BKT_JOB = Array.from({ length: BK }, () => []);
 
 /* Разлив по клеткам — общий для обоза, складов, приманки, секторов и дорог (06.12.2026; было пять копий).
    Дейкстра с целыми ценами: очередь — корзины по расстоянию (Q[d % NQ]), клетки — по 8 соседям, угол срезать можно,
@@ -58,14 +61,18 @@ function aroundKeep(ok) {
 // путь к крепости; уступает кадру (yield) каждые ~8 тыс. шагов; лес — вдвое дороже; стены — проходимы, но дорого: обойти, если обход короче
 function* flowGen(D, FX, FZ, COST, first) {
   const INF = 0x3fffffff; D.fill(INF); let pend = 0, ops = 0;
+  const BKT = D === D2 ? BKT_JOB : BKT_SYNC;
   for (const q of BKT) q.length = 0;
   for (let z = CZ - KEEP.r - 1; z <= CZ + KEEP.r + 1; z++) for (let x = CX - KEEP.r - 1; x <= CX + KEEP.r + 1; x++) { const c = z * GW + x;
     if (PASS[c] && !inKeep(x, z)) { D[c] = 0; BKT[0].push(c); pend++; } }
-  for (let cur = 0; pend > 0; cur++) { const q = BKT[cur % BK];
+  // страховка: круг по всем очередям без единой клетки при pend > 0 — счёт сбит; выходим, а не крутимся (и в журнал)
+  for (let cur = 0, idle = 0; pend > 0; cur++) { const q = BKT[cur % BK];
+    if (!q.length) { if (++idle > BK) { if (typeof logErr === "function") logErr("path", "поле пути: очереди пусты при pend " + pend); break; } continue; } idle = 0;
     while (q.length) { const c = q.pop(); pend--; if (D[c] !== cur) continue; if (++ops % 8192 === 0) yield;
       for (let k = 0; k < 8; k++) { const dx = NBX[k], dz = NBZ[k], t = c + dz * GW + dx; if (!PASS[t] || FOR[t]) continue;   // лес — не путь (06.12.2026)
         if (k > 3 && (!PASS[c + dx] || FOR[c + dx] || PCOST[c + dx] || !PASS[c + dz * GW] || FOR[c + dz * GW] || PCOST[c + dz * GW])) continue;   // без срезов углов мимо стен, скал и леса
-        const nd = cur + NBW[k] + COST[t]; if (nd < D[t]) { D[t] = nd; BKT[nd % BK].push(t); pend++; } } } }
+        // свой круг: подъём (насыпь, край ямы) дороже — орда ищет кратчайший путь по длине и подъёму (sim/forma.js)
+        const nd = cur + NBW[k] + COST[t] + (FGOF ? fClimbCost(c, t) : 0); if (nd < D[t]) { D[t] = nd; BKT[nd % BK].push(t); pend++; } } } }
   yield; if (first) pruneSealed();
   for (let z = 1; z < GH - 1; z++) { if (z % 48 === 0) yield;
     for (let x = 1; x < GW - 1; x++) { const c = z * GW + x; RX[c] = RZ[c] = 0; if (!PASS[c]) continue;
@@ -113,7 +120,8 @@ function runJob(budget) { if (!job) return; const t0 = performance.now();
       continue; }
     FLXB.set(FX2); FLZB.set(FZ2); perf.job = performance.now() - job.t0; job = null; bigDirty = false;
     if (jobAgain) { jobAgain = false; startJob(); } return; } }
-function computeFlow(first) { const t0 = performance.now();
+// мгновенный пересчёт посреди задания по кадрам: задание считает по старой земле — после него ещё одно (startJob)
+function computeFlow(first) { const t0 = performance.now(); if (job) jobAgain = true;
   flowField(DIST, FLX, FLZ, PCOST, first);
   computeLure();
   computeCart();

@@ -20,7 +20,8 @@ const HEIGHT_M = [0, 3, 5, 8, 10], RAISE_STONE = [0, 0.5, 0.5, 1, 1],   // за 
   STEP_K = [1, 0.62, 0.3];
 const WALL_T = h => Math.max(2, Math.round(HEIGHT_M[h] * CM / 4));
 const PHL = new Uint8Array(NC), PLAY = new Uint8Array(NC);   // уровень высоты клетки стены; слой от внешней стороны (0 — внешний)
-const wallFace = c => PALT[c] ? GATE_HT : PHL[c] ? HEIGHT_M[PHL[c]] * CM : WALL_HT[PTIER[c] || 1];
+// недостроенная стена (PRISE, sim/crews.js) — ниже: доля высоты
+const wallFace = c => (PALT[c] ? GATE_HT : PHL[c] ? HEIGHT_M[PHL[c]] * CM : WALL_HT[PTIER[c] || 1]) * (PRISE[c] || 1);
 const wallHt = c => wallFace(c) * (PHL[c] ? STEP_K[Math.min(2, Math.floor(PLAY[c] * 3 / WALL_T(PHL[c])))] : 1) * WALL_HK;
 /* Слой толстой стены от внешней стороны: внешняя — где открытая соседняя клетка дальше от крепости. */
 function wallLayers() { const q = [];

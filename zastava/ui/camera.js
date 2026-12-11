@@ -45,3 +45,23 @@ function resize() { const r = $("stage").getBoundingClientRect();
   cam.updateProjectionMatrix();
   gMat.uniforms.uScale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(cam.fov * Math.PI / 360)); placeCam(); }
 new ResizeObserver(resize).observe($("stage"));
+/* Инерция сдвига (автор 07.12.2026: «когда экран перемещается, он плавно останавливается. По инерции»): пока палец ведёт
+   поле, копим скорость в пикселях экрана; отпустили на ходу — поле катится дальше и гаснет. Новое касание, щипок или облёт
+   камеры её гасят. FLING_K — как быстро гаснет (путь после отпускания ≈ скорость / FLING_K), числа — ПРЕДЛОЖЕНО. */
+const FLING = { vx: 0, vy: 0, t: 0, on: false }, FLING_K = 4.5, FLING_MAX = 5000;
+function flingNote(dx, dy) { const now = performance.now(), dt = now - FLING.t; FLING.t = now;
+  if (dt <= 0) return;
+  const vx = dx / dt * 1000, vy = dy / dt * 1000;
+  // после паузы — заново, иначе сглаживаем рывки касаний
+  if (dt > 100) { FLING.vx = vx; FLING.vy = vy; } else { FLING.vx = FLING.vx * 0.6 + vx * 0.4; FLING.vy = FLING.vy * 0.6 + vy * 0.4; } }
+function flingStop() { FLING.on = false; FLING.vx = FLING.vy = 0; FLING.t = 0; }
+/* Отпустили палец: палец замер перед отпусканием (>90 мс без движения) или вёл медленно — без инерции. */
+function flingStart() { const sp = Math.hypot(FLING.vx, FLING.vy);
+  if (!FLING.t || performance.now() - FLING.t > 90 || sp < 150) { flingStop(); return; }
+  if (sp > FLING_MAX) { FLING.vx *= FLING_MAX / sp; FLING.vy *= FLING_MAX / sp; }
+  FLING.on = true; }
+function flingTick(real) { if (!FLING.on) return;
+  if (typeof FOCUS !== "undefined" && FOCUS.fly) { flingStop(); return; }
+  panBy(FLING.vx * real, FLING.vy * real); placeCam();
+  const k = Math.exp(-FLING_K * real); FLING.vx *= k; FLING.vy *= k;
+  if (Math.hypot(FLING.vx, FLING.vy) < 15) flingStop(); }

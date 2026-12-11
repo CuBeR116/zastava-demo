@@ -14,22 +14,45 @@
    - ночью: люди по домам и на ночной смене; разбили дом — гибнут жильцы сверх оставшихся мест; разбили постройку снабжения
      (не закрытую на ночь) — гибнут её работники; пал боец — гибнет житель (смену даёт тот же гарнизон из оставшихся). Итог
      ночи — сколько уцелело. */
-const POP = { keep: 8, start: 8, perHour: 1, eat: 0.25, hungryK: 0.7 }, WORK = { saw: 2, quarry: 3, farm: 2, hunt: 1, pasture: 2, canteen: 2, bakery: 2, smithy: 2 };
-const bedsOf = b => SUP.house.beds * lvMul(b);
+const POP = { keep: 8, start: 8, perHour: 1, eat: 0.25, hungryK: 0.7 }, WORK = { saw: 2, quarry: 3, farm: 2, hunt: 1, pasture: 2, canteen: 2, bakery: 2, smithy: 2,
+  // цепочки вина и пива (08.12.2026): работа жителям — ПРЕДЛОЖЕНО
+  hops: 2, vine: 2, brewery: 2, winery: 3, tavern: 1,
+  // травы, железо, смола, шкуры (08.12.2026) — ПРЕДЛОЖЕНО
+  herb: 2, mine: 3, coaler: 1, tannery: 2,
+  // плотницкая — бригада строителей (09.12.2026, sim/crews.js): ПРЕДЛОЖЕНО
+  carp: 4 };
+/* мест в доме — одно и то же на всех ступенях (автор 08.12.2026: «Улучшение дома дает не количество людей, а больше налогов»;
+   было beds × уровень); что даёт ступень — HOUSE в sim/coins.js */
+const bedsOf = b => SUP.house.beds;
 const popCap = () => { let c = POP.keep;
   for (const b of BLDS) if (b.kind === "house" && !b.gone && bWorks(b)) c += bedsOf(b);
   return Math.round(c); };
 const needOf = b => WORK[b.kind] || (SUP[b.kind].men ? b.hired || 0 : 0);   // гарнизон — столько, сколько нанято за медяки (sim/coins.js)
-const staffK = b => { const nd = WORK[b.kind]; return nd ? (b.staff || 0) / nd : 1; };
+/* работники общие на район (автор 08.12.2026): у района из нескольких — доля на весь район, а не своя у каждой */
+const staffK = b => { const d = DIST_OF[b.kind] && distOf(b); if (d && d.bs.length > 1) return distStaffK(d);
+  const nd = WORK[b.kind]; return nd ? (b.staff || 0) / nd : 1; };
 let popIdle = 0, popSoldiers = 0;
 function staffAll() { if (!run) return; let free = run.pop || 0; popSoldiers = 0;
   { let need = 0; for (const b of BLDS) if (!b.gone) need += needOf(b); coinHire(free - need); }   // недостающих — нанять, пока есть медяки и свободные
-  for (const b of BLDS) { if (b.gone) { b.staff = 0; continue; } const nd = needOf(b); b.staff = Math.min(nd, free); free -= b.staff;
+  /* бойцы — первыми (автор 09.12.2026: «твари быстро убили солдата на башне с арбалетом, а само здание даже не тронули»):
+     людей раздавали по порядку постройки, и когда жители гибли (в домах, на работе), без человека оставалась вышка,
+     построенная позже, — стрелок пропадал, хотя его никто не трогал (от укусов он защищён: perch, sim/squads.js). Теперь
+     нанятые за медяки бойцы в строю, пока жителей хватает на них самих; убыль жителей сначала снимает работников. */
+  for (const army of [true, false]) for (const b of BLDS) { if (!!SUP[b.kind].men !== army) continue;
+    if (b.gone) { b.staff = 0; continue; } const nd = needOf(b), was = b.staff; b.staff = Math.min(nd, free); free -= b.staff;
     if (SUP[b.kind].men) { popSoldiers += b.staff;
       const mh = manHpOf(b);
-      if (b.ghp > b.staff * mh) b.ghp = b.staff * mh; } }   // меньше людей — меньше бойцов
+      /* в отряд встали новые (наняли, вернулись свободные жители) — каждый приходит со своим здоровьем (автор 09.12.2026:
+         «солдаты ночью вышли из казарм, а днём их не было и я не мог их отправить в бой»): раньше здоровье отряда днём
+         только срезалось вниз, а росло лишь ночью и утром — нанятые числились, но в строю их не было */
+      if (was !== undefined && b.staff > was && bWorks(b)) b.ghp = Math.min(b.gmax || gMax(b), (b.ghp || 0) + (b.staff - was) * mh);
+      if (b.ghp > b.staff * mh) { const m0 = menOf(b); b.ghp = b.staff * mh; if (menOf(b) < m0) logGuard(b, "нет жителей", m0, menOf(b)); } } }   // меньше людей — меньше бойцов
   popIdle = free; }
-function popLose(n, where) { n = Math.min(n, run.pop || 0);
+/* где погибли: guard — боец на посту (укус); home, work, fire — жители. Бойцы стоят на постах, а не в домах: гибель в домах и
+   на работе их не задевает — не больше, чем жителей сверх бойцов (10.12.2026, автор: «опять вышка арбалетчика умерла сразу,
+   а здание даже не тронули»: в большую орду гибли жители, их становилось меньше, чем бойцов, и staffAll снимал стрелка с
+   вышки — последней построенной первым) */
+function popLose(n, where) { n = Math.min(n, where === "guard" ? run.pop || 0 : Math.max(0, (run.pop || 0) - popSoldiers));
   if (n <= 0) return 0;
   run.pop -= n;
   run.popLost[where] = (run.popLost[where] || 0) + n;

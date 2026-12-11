@@ -2,6 +2,8 @@
 /* Клетки поля: массивы по клетке (проход, высота, лес, стены, огонь…), общие временные буферы. */
 
 // KT: 0 открытая земля, 1 скала, 2 лес (проходим, кроны сверху), 6 крепость, 7 яма (непроходима, под землю)
+// ORE: 1 — клетка скалы — рудная жила (sim/roads.js, placeOre): её берёт только рудник, каменоломня — только простую скалу
+const ORE = new Uint8Array(NC);
 const PASS = new Uint8Array(NC), HT = new Uint8Array(NC), KT = new Uint8Array(NC), CAN = new Uint8Array(NC), FOR = new Uint8Array(NC), ROAD = new Uint8Array(NC);
 const FUEL0 = new Uint8Array(NC), FUEL = new Uint8Array(NC), FIRE = new Float32Array(NC), BURNT = new Uint8Array(NC), PALHP = new Float32Array(NC), PALT = new Uint8Array(NC);
 /* Направления пути — по байту на ось (−127…127 = −1…1), а не по 4: ужатие данных 05.12.2026; читать — ×I127. */

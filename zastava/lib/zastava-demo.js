@@ -50,13 +50,15 @@ function delaTarget(k, act, me = true) {
 const day1 = (s) => s.day === 1 && s.phase === "day" && !s.over;
 const STEPS = [
   { id: "hello", when: day1, title: "Застава", btn: "Начать", full: true,
-    text: "Днём строите и готовитесь, ночью из леса идёт орда. Удержите крепость в центре. Демо — первые три ночи." },
+    text: "Днём строите и готовитесь, ночью из леса идут твари — с каждой ночью больше, на седьмую — первая орда. Удержите крепость в центре. Демо — первые три орды." },
   { id: "pan", when: day1, wait: "проведите пальцем по полю", btn: "Дальше",
     text: "Пустая рука двигает поле: проведите по нему пальцем. Двумя пальцами — приблизить и повернуть.",
     done: (s, s0) => s.camMove(s0) },
   { id: "threat", when: day1, target: ".thr span", btn: "Понятно",
     /* текст — автора (03.12.2026), сторона и число — из игры: красные метки у края */
-    text: (s) => `Ваша разведка доложила, что с ${s.sidesRu} прибудет орда численностью около ${s.perSide} особей.` },
+    /* 08.12.2026 — рост по ночам: орда — на пятую ночь, этой ночью — её передовые (дополнено мной, автор не смотрел) */
+    text: (s) => s.toWave ? `Ваша разведка доложила, что с ${s.sidesRu} через ${s.toWave} ${s.toWave === 1 ? "сутки" : "суток"} прибудет орда численностью около ${s.hordeN} особей. Этой ночью — её передовые: около ${s.perSide}.`
+      : `Ваша разведка доложила, что с ${s.sidesRu} прибудет орда численностью около ${s.perSide} особей.` },
   /* сначала лесопилка, потом стена: длинный штрих стены съедает всё стартовое дерево (80), и на лесопилку (20) не хватает */
   /* подсветка по очереди (автор 03.12.2026): молот → вкладка «Снабжение» → плитка «Лесопилка»; лист стройки на этом шаге
      не закрыть (✕, Esc и касание поля глушатся) — уходит он сам, когда лесопилку берут в руку */
@@ -128,7 +130,7 @@ const STEPS = [
   { id: "guard", when: (s) => s.day === 2 && s.phase === "day" && !s.over, target: "#rFood", btn: "Понятно",
     text: "Вышка и караульня бьют тварей рядом с собой, но едят пшеницу, как и Линея. Не хватит — гарнизон голоден и бьёт слабее. Поставьте ферму." },
   { id: "last", when: (s) => s.wave && s.phase === "day" && !s.over, title: "Этой ночью — орда", btn: "Понятно",
-    text: "Орда приходит раз в несколько суток, между волнами — только стаи из ближних логов. Проверьте стены там, где красные метки, и дайте Линее отдохнуть." },
+    text: "Передовые шли с той же стороны — теперь идёт сама орда. Проверьте стены там, где красные метки, и дайте Линее отдохнуть. После орды — передышка, и счёт пойдёт заново, к орде больше." },
 ];
 
 const GO = STEPS.findIndex((q) => q.id === "go"), REWARD = STEPS.findIndex((q) => q.id === "reward");
@@ -137,7 +139,7 @@ export function initDemo(Z) {
   const $ = (s) => document.querySelector(s);
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   document.title = "Застава — демо";
-  const help = $("#help li"); if (help) help.innerHTML = help.innerHTML.replace("Забег — пять ночей.", "Демо — три ночи.");
+  const help = $("#help li"); if (help) help.innerHTML = help.innerHTML.replace("Забег — четыре орды: ночи 7, 15, 20 и 25.", "Демо — три орды: ночи 7, 15 и 20.");
 
   const ring = document.createElement("div"); ring.className = "dm-ring"; ring.hidden = true;
   const card = document.createElement("div");
@@ -150,7 +152,9 @@ export function initDemo(Z) {
   if (new URLSearchParams(location.search).has("обучение")) ls(null);
   let on = ls() !== "done", idx = 0, s0 = null, shownAt = 0, lastDay = 0;
   const NEXT = STEPS.findIndex((q) => q.id === "next");
-  Z.timeHeld = () => on && idx < NEXT && Z.dayN() === 1;   // первый день обучения: часы стоят до шага «время идёт»
+  /* первый день обучения: часы стоят до шага «время идёт»; продолженная партия (window.zastavaRestored, sim/run.js) — не держим:
+     обучение не помнит, где остановилось, и время вставало намертво (автор 08.12.2026: «сейв с паузы не снимается») */
+  Z.timeHeld = () => on && idx < NEXT && Z.dayN() === 1 && !window.zastavaRestored;
   const trace = [];   // для проверки: window.zastava.demo.trace()
   const mark = (why) => { trace.push(`${why}:${(STEPS[idx] || {}).id || idx}`); if (trace.length > 60) trace.shift(); };
 
@@ -160,7 +164,8 @@ export function initDemo(Z) {
     const cp = camPos();
     const sides = Z.sides ? Z.sides() : [], N = Z.N ? Z.N() : 0;
     return { sidesRu: sides.map((q) => Z.sideRu(q)).join(sides.length > 2 ? ", " : " и ").replace(/, ([^,]+)$/, " и $1") || "края",
-      perSide: Math.round(N / Math.max(1, sides.length)).toLocaleString("ru-RU"),
+      perSide: Math.round((Z.edgeN ? Z.edgeN() : N) / Math.max(1, sides.length)).toLocaleString("ru-RU"),
+      toWave: Z.toWave ? Z.toWave() : 0, hordeN: (Z.hordeN ? Z.hordeN() : N).toLocaleString("ru-RU"),
       phase: S.phase, day: Z.dayN(), wave: !!(Z.waveTonight && Z.waveTonight()), part: plan.done || 0, logs: S.logs, blds: Z.blds(), E: (S.mages || []).reduce((a, b) => a + b, 0),
       over, final: over && !!$('#oOpts [data-a="new"]'), cam: cp,
       dela: !!$("#dela.on"), pick: !!$("#dpick.on"), L: (plan.plan && plan.plan[0]) || [], wm: plan.withMe || [],
@@ -244,10 +249,10 @@ export function initDemo(Z) {
     $("#oTitle").textContent = won ? "Демо пройдено" : "Крепость пала";
     const text = $("#oText"), first = text.querySelector("p");
     if (first) first.outerHTML = won
-      ? `<p class="dm-lead"><b>Три ночи выдержаны.</b> Это конец демо: дальше — сезон на большой карте, орда сильнее и разнообразнее.</p>`
-      : `<p class="dm-lead">Забег окончен на ночи ${Z.dayN()} из трёх. Новая застава — другая карта; ночи те же.</p>`;
+      ? `<p class="dm-lead"><b>Три орды выдержаны.</b> Это конец демо: дальше — сезон на большой карте, орда сильнее и разнообразнее.</p>`
+      : `<p class="dm-lead">Забег окончен на ночи ${Z.dayN()} из ${Z.nights ? Z.nights() : 15}. Новая застава — другая карта; ночи те же.</p>`;
     over.querySelector(".n-card").classList.add("dm-end");
-    opts.innerHTML = `<button type="button" class="opt" data-a="new"><b>Ещё раз</b><small>другая застава, те же три ночи</small></button>`
+    opts.innerHTML = `<button type="button" class="opt" data-a="new"><b>Ещё раз</b><small>другая застава, те же три орды</small></button>`
       + `<button type="button" class="opt" id="dmTut"><b>Обучение заново</b><small>с подсказками с первого шага</small></button>`;
     $("#dmTut").onclick = (e) => { e.stopPropagation(); ls(null); on = true; idx = 0; s0 = null; lastDay = 0; $("#again").click(); };
   }).observe(over, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });

@@ -55,6 +55,10 @@ const SKY = {
     { ru: "туманная ночь", sh: 0.08, sky: 0x7a7a90, gnd: 0x1a1820, hemi: 0.9, sun: 0xa4acc4, sunI: 0.5, az: 220, el: 34, mist: 0x363442 },
     { ru: "тонкий месяц", sh: 0.16, sky: 0x50508a, gnd: 0x100e1a, hemi: 0.6, sun: 0x96a4dc, sunI: 0.55, az: 252, el: 24, mist: 0x1e1a2a },
     { ru: "кровавая луна", sh: 0.28, sky: 0x6a5a78, gnd: 0x1c1018, hemi: 0.75, sun: 0xe0705a, sunI: 1.0, az: 118, el: 34, mist: 0x30202a } ] };
+/* ночи светлее (автор 10.12.2026: «ночью карта очень тёмная, что нельзя даже солдатами управлять… может, вообще
+   переделать, чтобы светлее было?»): свет неба ×1,45, луна ×1,3 — ночь остаётся синей и лунной, но поле читается.
+   Тьма вне видимости — DARK_NIGHT (render/layers.js). Числа — ПРЕДЛОЖЕНО. */
+for (const s of SKY.night) { s.hemi *= 1.45; s.sunI *= 1.3; }
 const hemi = new THREE.HemisphereLight(0x9a8ccc, 0x251a30, 1.6); scene.add(hemi);
 const moon = new THREE.DirectionalLight(0xcfd6ff, 2.1); moon.position.set(CX - 220, 400, CZ - 190); moon.target.position.set(CX, 0, CZ); scene.add(moon, moon.target);
 const LIGHT = { cur: null, to: null, k: 1, L: null, Lto: null, swapped: true };

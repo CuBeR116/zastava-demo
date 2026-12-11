@@ -14,7 +14,7 @@ const WALL_H = [0, 5.8, 6.6, 8.2, 9];
 function occluderH(c) { let h = KT[c] === 7 ? 0 : HT[c] + CAN[c];
   if (PALHP[c] > 0) { const t = PALT[c];
     // поднятая стена — тень по её высоте
-    h = Math.max(h, t === 2 ? (BLDS[BID[c] - 1].kind === "tower" ? 13 : BLDS[BID[c] - 1].kind === "farm" ? 1.2 : 7) : t === 1 ? 6.2 : PHL[c] ? wallHt(c) : WALL_H[PTIER[c] || 1]); }
+    h = Math.max(h, t === 2 ? (BLDS[BID[c] - 1].kind === "tower" ? 13 : CROPS[BLDS[BID[c] - 1].kind] ? 1.2 : 7) : t === 1 ? 6.2 * (PRISE[c] || 1) : PHL[c] ? wallHt(c) : WALL_H[PTIER[c] || 1] * (PRISE[c] || 1)); }
   return h; }
 /* Проход вдоль луча: SH — как идёт свет (к светилу по земле, ведущая ось, шаг по ведущей, сдвиг по второй, падение высоты
    луча за шаг). Общий для полного пересчёта и для починки полосы за сломанной стеной. */

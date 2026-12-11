@@ -6,19 +6,21 @@
    пальцем (выше на LIFT_PX, чтобы палец её не закрывал), рамка зелёная или красная, у лесопилки — круг рубки; отпустить на
    поле — строится, как касанием; на панели или не годится — не строится, но остаётся в руке. Быстрое касание — как раньше. */
 const DRAG_MS = 300, LIFT_PX = 70;
-function ghostOf(kind) { const M = VOXM[kind]; if (!M) return null; if (ghosts[kind]) return ghosts[kind];
-  const g = new THREE.Group(), r = meshGrid(stateGrid(M, {}));
+// облик — по местности забега (dressed, render/buildings.js)
+function ghostOf(kind) { const M = dressed(VOXM[kind], kind), gk = kind + biomeKey(); if (!M) return null; if (ghosts[gk]) return ghosts[gk];
+  const g = new THREE.Group(), r = meshGrid(stateGrid(M, {}), undefined, M.pal);
   g.add(new THREE.Mesh(voxGeo(r.lit), voxLit)); if (r.glow.idx.length) g.add(new THREE.Mesh(voxGeo(r.glow), voxGlow));
-  for (const p of M.parts) { const pr = meshGrid(partGrid(p), p.local), pg = new THREE.Group();
+  for (const p of M.parts) { const pr = meshGrid(partGrid(p), p.local, M.pal), pg = new THREE.Group();
     pg.position.set(p.pivot[0] * VOXS, p.pivot[1] * VOXS, p.pivot[2] * VOXS);
     pg.add(new THREE.Mesh(voxGeo(pr.lit), voxLit));
     if (pr.glow.idx.length) pg.add(new THREE.Mesh(voxGeo(pr.glow), voxGlow));
     g.add(pg); }
-  g.visible = false; scene.add(g); return ghosts[kind] = g; }
+  g.visible = false; scene.add(g); return ghosts[gk] = g; }
 function dragAt(cx, cy) { hotCancel(cx, cy); drag.cx = cx; drag.cy = cy;
   const k = drag.k, S = SUP[k], B = S.size, g = document.elementFromPoint(cx, cy) === canvas ? groundAt(cx, cy - LIFT_PX) : null;
   drag.on = !!g; if (!g) { drag.nx = null; hint(`<b>${S.ru}:</b> ведите на поле.`); return; }
-  const nx = snapC(g[0] - B / 2), nz = snapC(g[1] - B / 2); if (nx === drag.nx && nz === drag.nz) return; drag.nx = nx; drag.nz = nz;
+  // дом — к соседу в ряд (rowSnap, sim/build.js)
+  const [nx, nz] = rowSnap(k, snapC(g[0] - B / 2), snapC(g[1] - B / 2)); if (nx === drag.nx && nz === drag.nz) return; drag.nx = nx; drag.nz = nz;
   drag.err = wood < S.wood || stone < S.stone ? `не хватает: стоит ${S.wood} дерева, а есть ${wood}.` : spotOf(k, nx, nz).err || null;
   hint(`<b>${S.ru}:</b> ${drag.err ? drag.err : "отпустите — построится здесь."}`); }
 function dragStart(e) { const k = pend.k;
